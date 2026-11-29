@@ -194,3 +194,6 @@ php artisan test
 ## 👥 Kontributor
 
 Proyek ini dikembangkan oleh mahasiswa Program Studi S1 Sistem Informasi, Fakultas Ilmu Komputer, Universitas Singaperbangsa Karawang.
+
+---
+*Terakhir diperbarui: 29 November 2026 (Finalisasi Project UAS PWF).*
