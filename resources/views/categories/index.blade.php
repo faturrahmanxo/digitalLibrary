@@ -5,18 +5,6 @@
         <span class="font-medium text-ink">Kategori</span>
     </x-slot:breadcrumbs>
 
-    @if (session('success'))
-        <div role="alert" class="mb-6 rounded-card border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-200 flex items-center justify-between shadow-xs">
-            <p class="font-medium">{{ session('success') }}</p>
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div role="alert" class="mb-6 rounded-card border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-200 flex items-center justify-between shadow-xs">
-            <p class="font-medium">{{ session('error') }}</p>
-        </div>
-    @endif
-
     <!-- SCR-005: Category List -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>

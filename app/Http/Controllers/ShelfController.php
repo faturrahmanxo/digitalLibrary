@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreShelfRequest;
 use App\Http\Requests\UpdateShelfRequest;
 use App\Models\Shelf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,11 +50,19 @@ class ShelfController extends Controller
         ]);
     }
 
-    public function store(StoreShelfRequest $request): RedirectResponse
+    public function store(StoreShelfRequest $request): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Shelf::class);
 
-        Shelf::create($request->validated());
+        $shelf = Shelf::create($request->validated());
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Rak buku berhasil ditambahkan.',
+                'data' => $shelf,
+            ], 201);
+        }
 
         return redirect()
             ->route('shelves.index')

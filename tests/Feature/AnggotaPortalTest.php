@@ -17,14 +17,9 @@ class AnggotaPortalTest extends TestCase
 
         $anggota = User::where('role', User::ROLE_ANGGOTA)->firstOrFail();
 
-        // 1. Dashboard Beranda (Sivitas Akademika Member Hub)
+        // 1. Dashboard Beranda redirects anggota to home
         $dashboardRes = $this->actingAs($anggota)->get(route('dashboard'));
-        $dashboardRes->assertOk();
-        $dashboardRes->assertSee('Selamat Datang');
-        $dashboardRes->assertSee('Akun Sivitas Akademika Aktif');
-        $dashboardRes->assertSee('Buku Sedang Dipinjam');
-        $dashboardRes->assertSee('Jatuh Tempo Pengembalian');
-        $dashboardRes->assertSee('Litera');
+        $dashboardRes->assertRedirect(route('home'));
 
         // 2. Books / Katalog
         $booksRes = $this->actingAs($anggota)->get(route('books.index'));
@@ -32,9 +27,8 @@ class AnggotaPortalTest extends TestCase
         $booksRes->assertSee('Katalog Koleksi Buku');
         $booksRes->assertDontSee('Tambah Buku'); // Action restricted for members
 
-        // 3. Peminjaman Saya
+        // 3. Peminjaman Saya redirects to clean collection index
         $borrowingsRes = $this->actingAs($anggota)->get(route('borrowings.index'));
-        $borrowingsRes->assertOk();
-        $borrowingsRes->assertSee('Peminjaman Saya');
+        $borrowingsRes->assertRedirect(route('collection.index'));
     }
 }

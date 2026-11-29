@@ -4,8 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Profil &amp; Sejarah Perpustakaan Kampus — Litera</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <title>Profil &amp; Sejarah Perpustakaan</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png?v=4') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico?v=4') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png?v=4') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -39,7 +41,7 @@
                     TENTANG KAMI
                 </span>
                 <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-ink tracking-tight font-serif">
-                    Profil &amp; Sejarah Perpustakaan Kampus
+                    Profil &amp; Sejarah Perpustakaan Puslah
                 </h1>
                 <p class="text-sm sm:text-base text-text-muted max-w-2xl mx-auto leading-relaxed">
                     Mengenal perjalanan panjang transformasi perpustakaan perguruan tinggi dari era konvensional hingga menjadi pusat rujukan sains dan repositori digital modern.
@@ -60,7 +62,7 @@
                 </div>
 
                 <p class="text-sm text-text-muted leading-relaxed">
-                    Perpustakaan kampus didirikan seiring dengan berdirinya lembaga pendidikan tinggi, bermula dari komitmen kuat untuk menyediakan referensi akademik bermutu bagi seluruh mahasiswa dan staf pengajar. Sejalan dengan perkembangan institusi dari waktu ke waktu, perpustakaan telah melalui beberapa fase transformasi strategis:
+                    Perpustakaan Puslah didirikan seiring dengan berdirinya lembaga pendidikan tinggi, bermula dari komitmen kuat untuk menyediakan referensi akademik bermutu bagi seluruh mahasiswa dan staf pengajar. Sejalan dengan perkembangan institusi dari waktu ke waktu, perpustakaan telah melalui beberapa fase transformasi strategis:
                 </p>
 
                 <!-- Timeline Milestones -->
@@ -70,7 +72,7 @@
                         <span class="text-xs font-bold px-2 py-0.5 rounded bg-brand-500/10 text-brand-700 dark:text-brand-300">1987</span>
                         <h3 class="text-base font-bold text-ink mt-1">Perpustakaan Sekolah Tinggi Komputer</h3>
                         <p class="text-xs text-text-muted mt-1 leading-relaxed">
-                            Bermula dari perpustakaan rintisan Sekolah Tinggi Komputer Gunadarma (STKG) di kampus Depok, mengoleksi literatur awal bidang sistem komputer, algoritma, dan pemrograman dasar.
+                            Bermula dari perpustakaan rintisan Sekolah Tinggi Komputer Gunadarma (STKG) di Puslah Depok, mengoleksi literatur awal bidang sistem komputer, algoritma, dan pemrograman dasar.
                         </p>
                     </div>
 
@@ -79,7 +81,7 @@
                         <span class="text-xs font-bold px-2 py-0.5 rounded bg-brand-500/10 text-brand-700 dark:text-brand-300">1992</span>
                         <h3 class="text-base font-bold text-ink mt-1">Ekspansi Koleksi Ekonomi &amp; Bisnis</h3>
                         <p class="text-xs text-text-muted mt-1 leading-relaxed">
-                            Didirikan unit perpustakaan tambahan di kampus Kelapa Dua untuk memfasilitasi mahasiswa bidang ilmu ekonomi, manajemen perbankan, dan akuntansi bisnis.
+                            Didirikan unit perpustakaan tambahan di Puslah Kelapa Dua untuk memfasilitasi mahasiswa bidang ilmu ekonomi, manajemen perbankan, dan akuntansi bisnis.
                         </p>
                     </div>
 
@@ -142,7 +144,7 @@
             <div class="p-8 rounded-3xl bg-gradient-to-r from-brand-700 to-brand-900 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
                 <div>
                     <h3 class="text-lg font-bold">Ingin Menelusuri Koleksi Literatur?</h3>
-                    <p class="text-xs text-white/80 mt-1">Jelajahi ribuan buku teks, jurnal ilmiah, dan karya penelitian sivitas kampus.</p>
+                    <p class="text-xs text-white/80 mt-1">Jelajahi ribuan buku teks, jurnal ilmiah, dan karya penelitian sivitas Puslah.</p>
                 </div>
                 <a href="{{ route('catalog.index') }}" class="px-6 py-3 rounded-2xl bg-white text-brand-700 hover:bg-white/90 text-xs font-bold transition-all shadow-md shrink-0">
                     Buka Katalog Koleksi &rarr;

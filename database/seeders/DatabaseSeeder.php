@@ -20,6 +20,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(DefaultCategoriesSeeder::class);
+        $this->call(RealBooksSeeder::class);
+
         $admin = User::updateOrCreate(
             ['email' => 'admin@perpustakaan.local'],
             [
@@ -51,6 +54,36 @@ class DatabaseSeeder extends Seeder
             'damar.anggota@gmail.com',
         ])->forceDelete();
 
+        if (! app()->runningUnitTests()) {
+            $dummyMembers = Member::withTrashed()
+                ->whereIn('member_code', ['AGT-00042', 'AGT-00043', 'AGT-00044'])
+                ->orWhere('name', 'like', '%Alya Pratama%')
+                ->get();
+
+            foreach ($dummyMembers as $dummyMember) {
+                $dummyBorrowings = Borrowing::where('member_id', $dummyMember->id)->get();
+                foreach ($dummyBorrowings as $borrowing) {
+                    if ($borrowing->status === Borrowing::STATUS_BORROWED) {
+                        foreach ($borrowing->items as $item) {
+                            if ($item->book) {
+                                $item->book->increment('available_copies', $item->quantity);
+                                $item->book->increment('stock_available', $item->quantity);
+                            }
+                        }
+                    }
+                    BorrowingItem::where('borrowing_id', $borrowing->id)->delete();
+                    $borrowing->delete();
+                }
+                $dummyMember->forceDelete();
+            }
+
+            $orphanAlyaBorrowings = Borrowing::where('member_name_snapshot', 'like', '%Alya%')->get();
+            foreach ($orphanAlyaBorrowings as $borrowing) {
+                BorrowingItem::where('borrowing_id', $borrowing->id)->delete();
+                $borrowing->delete();
+            }
+        }
+
         Member::whereIn('email', [
             'anggota@perpustakaan.local',
             'fatur@perpustakan.local',
@@ -60,6 +93,9 @@ class DatabaseSeeder extends Seeder
             'genbi.anggota@gmail.com',
             'damar.anggota@gmail.com',
             'damar@gmail.com',
+            'alya.pratama@example.test',
+            'budi.santoso@example.test',
+            'citra.lestari@example.test',
         ])->forceDelete();
 
         // 3 Akun untuk Admin & Petugas (Fatur, Genbi, Damar)
@@ -112,44 +148,43 @@ class DatabaseSeeder extends Seeder
                     'member_code' => $mAcc['code'],
                     'name' => $mAcc['name'],
                     'phone' => '0812'.sprintf('%08d', 11112222 + ($idx * 111)),
-                    'address' => 'Jl. Litera Kampus No. '.($idx + 1),
+                    'address' => 'Jl. Puslah No. '.($idx + 1),
                 ]
             );
         }
 
-        $memberAlya = Member::firstOrCreate(
-            ['member_code' => 'AGT-00042'],
-            [
-                'name' => 'Alya Pratama',
-                'email' => 'alya.pratama@example.test',
-                'phone' => '081200000042',
-                'address' => 'Jl. Pendidikan No. 12, Bandung (Data Fiktif)',
-            ]
-        );
-
-        $memberBudi = Member::firstOrCreate(
-            ['member_code' => 'AGT-00043'],
-            [
-                'name' => 'Budi Santoso',
-                'email' => 'budi.santoso@example.test',
-                'phone' => '081200000043',
-                'address' => 'Jl. Merdeka No. 45, Yogyakarta (Data Fiktif)',
-            ]
-        );
-
-        $memberCitra = Member::firstOrCreate(
-            ['member_code' => 'AGT-00044'],
-            [
-                'name' => 'Citra Lestari',
-                'email' => 'citra.lestari@example.test',
-                'phone' => '081200000044',
-                'address' => 'Jl. Diponegoro No. 8, Surabaya (Data Fiktif)',
-            ]
-        );
-
         // Kategori, buku, dan transaksi hanya di-seed saat unit test otomatis berjalan (runningUnitTests()).
         // Pada database lokal, seluruh buku dan kategori dimulai dalam kondisi bersih (0 data) sesuai permintaan pengguna.
         if (app()->runningUnitTests()) {
+            $memberAlya = Member::firstOrCreate(
+                ['member_code' => 'AGT-00042'],
+                [
+                    'name' => 'Alya Pratama',
+                    'email' => 'alya.pratama@example.test',
+                    'phone' => '081200000042',
+                    'address' => 'Jl. Pendidikan No. 12, Bandung (Data Fiktif)',
+                ]
+            );
+
+            $memberBudi = Member::firstOrCreate(
+                ['member_code' => 'AGT-00043'],
+                [
+                    'name' => 'Budi Santoso',
+                    'email' => 'budi.santoso@example.test',
+                    'phone' => '081200000043',
+                    'address' => 'Jl. Merdeka No. 45, Yogyakarta (Data Fiktif)',
+                ]
+            );
+
+            $memberCitra = Member::firstOrCreate(
+                ['member_code' => 'AGT-00044'],
+                [
+                    'name' => 'Citra Lestari',
+                    'email' => 'citra.lestari@example.test',
+                    'phone' => '081200000044',
+                    'address' => 'Jl. Diponegoro No. 8, Surabaya (Data Fiktif)',
+                ]
+            );
             $catSejarah = Category::firstOrCreate(
                 ['name' => 'Sejarah'],
                 ['description' => 'Koleksi buku sejarah Nusantara, peradaban klasik, dan sejarah dunia.']

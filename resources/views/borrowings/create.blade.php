@@ -47,24 +47,17 @@
                     </div>
                 @else
                     <div>
-                        <label for="member_id" class="block text-sm font-semibold text-ink mb-1.5">
+                        <label class="block text-sm font-semibold text-ink mb-1.5">
                             Pilih Anggota <span class="text-danger-fg" aria-hidden="true">*</span>
                         </label>
-                        <select
-                            id="member_id"
+                        <x-member-select
                             name="member_id"
+                            id="member_id"
+                            :members="$members"
+                            :selected="$selectedMemberId"
+                            placeholder="Pilih Anggota..."
                             required
-                            aria-invalid="{{ $errors->has('member_id') ? 'true' : 'false' }}"
-                            @if($errors->has('member_id')) aria-describedby="member-id-error" @endif
-                            class="w-full min-h-11 px-3.5 py-2 rounded-control border {{ $errors->has('member_id') ? 'border-danger-fg' : 'border-line' }} bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
-                        >
-                            <option value="">-- Pilih Kode & Nama Anggota --</option>
-                            @foreach ($members as $memberOption)
-                                <option value="{{ $memberOption->id }}" @selected((string) $selectedMemberId === (string) $memberOption->id)>
-                                    {{ $memberOption->member_code }} — {{ $memberOption->name }}
-                                </option>
-                            @endforeach
-                        </select>
+                        />
                         @error('member_id')
                             <p id="member-id-error" class="mt-1.5 text-xs font-medium text-danger-fg">{{ $message }}</p>
                         @enderror

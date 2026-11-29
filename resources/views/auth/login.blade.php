@@ -26,16 +26,16 @@
                 </svg>
             </div>
             <div class="absolute top-4 left-4 inline-flex items-center rounded-full bg-canvas/90 px-3 py-1.5 shadow-sm backdrop-blur-md dark:bg-surface/90">
-                <img src="{{ asset('images/logo-Litera.png') }}" alt="Litera" width="1326" height="529" class="h-5 w-auto object-contain">
+                <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-5 w-auto object-contain dark:brightness-0 dark:invert">
             </div>
         </div>
 
         <!-- Simplified Form Canvas (Left Side on Desktop, Bottom on Mobile) -->
         <div class="relative z-20 w-full md:w-[50%] lg:w-[45%] xl:w-[40%] min-h-screen flex flex-col justify-between p-6 sm:p-10 md:p-12 lg:p-16 auth-box font-sans">
             <div class="my-auto py-4 w-full max-w-sm mx-auto md:mx-0">
-                <!-- Clean Litera Branding Lockup -->
+                <!-- Clean Puslah Branding Lockup -->
                 <div class="mb-6">
-                    <img src="{{ asset('images/logo-Litera.png') }}" alt="Litera" width="1326" height="529" class="h-10 w-auto object-contain">
+                    <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-10 w-auto object-contain dark:brightness-0 dark:invert">
                 </div>
 
                 <!-- Clean Simplified Title -->
@@ -53,16 +53,7 @@
                     </div>
                 @endif
 
-                @if ($errors->any())
-                    <div role="alert" class="mb-5 rounded-xl bg-danger-bg border border-danger-fg/25 p-3.5 text-sm text-danger-fg">
-                        <p class="font-semibold text-xs uppercase tracking-wider mb-1">Gagal Masuk:</p>
-                        <ul class="list-disc list-inside space-y-0.5 text-xs sm:text-sm">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+
 
                 <form method="POST" action="{{ route('login.submit') }}" class="space-y-4" novalidate id="login-form" autocomplete="off">
                     @csrf

@@ -38,10 +38,11 @@ class BookController extends Controller
         $books = Book::query()
             ->with(['category', 'shelf', 'publisher'])
             ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($sub) use ($search) {
-                    $sub->where('title', 'like', "%{$search}%")
-                        ->orWhere('author', 'like', "%{$search}%")
-                        ->orWhere('isbn', 'like', "%{$search}%");
+                $term = '%'.mb_strtolower($search).'%';
+                $query->where(function ($sub) use ($term) {
+                    $sub->whereRaw('LOWER(title) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(author) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(COALESCE(isbn, "")) LIKE ?', [$term]);
                 });
             })
             ->when($categoryId !== null && $categoryId !== '', function ($query) use ($categoryId) {
@@ -79,7 +80,7 @@ class BookController extends Controller
                 if ($collectionType === 'physical') {
                     $query->where('collection_type', 'physical');
                 } elseif (in_array($collectionType, ['ebook', 'e-book'], true)) {
-                    $query->whereIn('collection_type', ['ebook', 'e-book']);
+                    $query->whereIn('collection_type', ['ebook', 'e-book', 'novel']);
                 } elseif ($collectionType === 'novel') {
                     $query->where('collection_type', 'novel');
                 }
@@ -279,8 +280,56 @@ class BookController extends Controller
             },
         ]);
 
+        $isPhysical = $book->isPhysical();
+        $baseRelatedQuery = Book::query()
+            ->with(['category', 'publisher'])
+            ->where('id', '!=', $book->id)
+            ->where(function ($q) {
+                $q->where('status', Book::STATUS_ACTIVE)
+                    ->orWhereNull('status');
+            })
+            ->when($isPhysical, fn ($q) => $q->whereIn('collection_type', [Book::COLLECTION_TYPE_PHYSICAL, 'physical', 'fisik']))
+            ->when(! $isPhysical, fn ($q) => $q->whereNotIn('collection_type', [Book::COLLECTION_TYPE_PHYSICAL, 'physical', 'fisik']));
+
+        $matchedRelated = (clone $baseRelatedQuery)
+            ->where(function ($q) use ($book) {
+                if ($book->category_id) {
+                    $q->where('category_id', $book->category_id);
+                }
+                if (filled($book->author)) {
+                    $q->orWhere('author', $book->author);
+                }
+            })
+            ->orderByRaw('CASE 
+                WHEN category_id = ? AND author = ? THEN 1 
+                WHEN category_id = ? THEN 2 
+                WHEN author = ? THEN 3 
+                ELSE 4 END', [
+                $book->category_id ?? 0,
+                $book->author ?? '',
+                $book->category_id ?? 0,
+                $book->author ?? '',
+            ])
+            ->latest('id')
+            ->take(6)
+            ->get();
+
+        if ($matchedRelated->count() < 6) {
+            $existingIds = $matchedRelated->pluck('id')->push($book->id)->all();
+            $fallbackBooks = (clone $baseRelatedQuery)
+                ->whereNotIn('id', $existingIds)
+                ->latest('id')
+                ->take(6 - $matchedRelated->count())
+                ->get();
+
+            $relatedBooks = $matchedRelated->concat($fallbackBooks);
+        } else {
+            $relatedBooks = $matchedRelated;
+        }
+
         return view('books.show', [
             'book' => $book,
+            'relatedBooks' => $relatedBooks,
         ]);
     }
 

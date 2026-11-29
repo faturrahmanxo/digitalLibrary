@@ -9,15 +9,20 @@ use App\Models\Category;
 use App\Models\Member;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
         $user = auth()->user();
+        if ($user && $user->isAnggota()) {
+            return redirect()->route('home');
+        }
+
         $isAnggota = (bool) $user?->isAnggota();
         $isAdmin = (bool) $user?->isAdmin();
         $isPetugas = (bool) $user?->isPetugas();
@@ -271,7 +276,7 @@ class DashboardController extends Controller
         }
 
         $availableBooks = Book::with('category')->where('stock_available', '>', 0)->orderBy('title')->get();
-        $allMembers = Member::orderBy('name')->get();
+        $allMembers = Member::with('user')->orderBy('name')->get();
 
         // 2 Core Genre Tracking
         $novelCategoryFilter = fn ($q) => $q->where('name', 'like', '%Novel%')->orWhere('name', 'like', '%Sastra%');

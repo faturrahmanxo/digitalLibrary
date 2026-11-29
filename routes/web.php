@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\BookSubmissionController;
 use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CategoryController;
@@ -74,6 +75,12 @@ Route::middleware(['auth', EnsureActiveInternalUser::class])->group(function () 
     Route::post('/books/{book}/borrow', [BorrowingController::class, 'borrowBook'])->name('books.borrow');
     Route::post('/books/{book}/digital-borrowing', [DigitalBorrowingController::class, 'borrowBook'])->name('books.digital.borrow');
     Route::post('/novel-volumes/{volume}/digital-borrowing', [DigitalBorrowingController::class, 'borrowVolume'])->name('novel-volumes.digital.borrow');
+
+    // Pengajuan Buku (Usulan Pengadaan & Karya Mandiri)
+    Route::get('/ajukan-buku', [BookSubmissionController::class, 'create'])->name('book-submissions.create');
+    Route::post('/ajukan-buku', [BookSubmissionController::class, 'store'])->name('book-submissions.store');
+    Route::get('/admin/pengajuan-buku', [BookSubmissionController::class, 'adminIndex'])->name('book-submissions.admin-index');
+    Route::put('/admin/pengajuan-buku/{submission}', [BookSubmissionController::class, 'adminUpdate'])->name('book-submissions.admin-update');
 
     // Internal Dashboard & Operations
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

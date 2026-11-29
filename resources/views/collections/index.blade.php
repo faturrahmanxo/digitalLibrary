@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <title>Koleksi Saya — Litera</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <title>Koleksi Saya</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png?v=4') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico?v=4') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png?v=4') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -24,30 +26,33 @@
 
     <main class="w-full flex-1">
         <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-            <nav aria-label="Breadcrumb" class="text-sm text-text-muted">
-                <ol class="flex items-center gap-2">
-                    <li><a href="{{ route('home') }}" class="transition-colors hover:text-ink">Beranda</a></li>
-                    <li aria-hidden="true">/</li>
-                    <li aria-current="page" class="font-medium text-ink">Koleksi Saya</li>
-                </ol>
-            </nav>
-
-            <header class="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                     <h1 class="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Koleksi &amp; Peminjaman Saya</h1>
                     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-text-muted">
                         Pantau status pengajuan peminjaman, tanggal jatuh tempo buku aktif, riwayat pengembalian, dan daftar bacaan Anda.
                     </p>
                 </div>
-                <a
-                    href="{{ route('catalog.index') }}"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-sm self-start sm:self-auto shrink-0"
-                >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                    </svg>
-                    <span>Jelajahi Katalog</span>
-                </a>
+                <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                    <a
+                        href="{{ route('book-submissions.create') }}"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface hover:bg-surface-soft border border-line hover:border-brand-600 text-ink text-xs font-bold transition-all shadow-2xs"
+                    >
+                        <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Ajukan Buku</span>
+                    </a>
+                    <a
+                        href="{{ route('catalog.index') }}"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                        <span>Jelajahi Katalog</span>
+                    </a>
+                </div>
             </header>
 
             @if (session('success'))
@@ -62,9 +67,10 @@
                     @php
                         $tabs = [
                             'sedang-dibaca' => ['label' => 'Sedang Dibaca', 'count' => $activeCount],
-                            'pengajuan' => ['label' => 'Daftar Pengajuan', 'count' => $pendingCount],
-                            'selesai-dibaca' => ['label' => 'Selesai Dibaca', 'count' => $historyCount],
+                            'pengajuan' => ['label' => 'Peminjaman', 'count' => $pendingCount],
+                            'selesai-dibaca' => ['label' => 'Riwayat', 'count' => $historyCount],
                             'daftar-bacaan' => ['label' => 'Daftar Bacaan', 'count' => $favoritesCount],
+                            'pengajuan-buku' => ['label' => 'Pengajuan Buku', 'count' => $submissionsCount ?? 0],
                         ];
                     @endphp
 
@@ -475,6 +481,99 @@
                             </section>
                         @endif
                     </div>
+                @elseif ($tab === 'pengajuan-buku')
+                    <!-- ============================================== -->
+                    <!-- TAB 5: PENGAJUAN BUKU / USULAN & KARYA MANDIRI  -->
+                    <!-- ============================================== -->
+                    @if (! $bookSubmissions || $bookSubmissions->isEmpty())
+                        <div class="py-16 text-center rounded-3xl border border-line bg-surface max-w-lg mx-auto shadow-2xs">
+                            <div class="w-14 h-14 rounded-2xl bg-surface-soft text-text-muted flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4v16m8-8H4"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-base font-bold text-ink">Belum ada pengajuan buku.</h3>
+                            <p class="text-xs text-text-muted mt-1 max-w-sm mx-auto mb-6">
+                                Anda dapat mengusulkan pengadaan buku baru ke perpustakaan atau mengajukan naskah karya tulis Anda sendiri.
+                            </p>
+                            <a href="{{ route('book-submissions.create') }}" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-sm">
+                                Ajukan Buku Sekarang
+                            </a>
+                        </div>
+                    @else
+                        <div class="space-y-4">
+                            @foreach ($bookSubmissions as $submission)
+                                <div class="p-5 sm:p-6 rounded-2xl border border-line bg-surface shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div class="space-y-1.5 flex-1 min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            @if ($submission->type === 'self_written')
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20">
+                                                    Karya Sendiri
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+                                                    Usulan Pengadaan
+                                                </span>
+                                            @endif
+
+                                            @if ($submission->status === 'approved')
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                                    Disetujui
+                                                </span>
+                                            @elseif ($submission->status === 'rejected')
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+                                                    Ditolak
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                                                    Menunggu Review
+                                                </span>
+                                            @endif
+
+                                            <span class="text-[11px] text-text-muted">
+                                                Diajukan pada {{ $submission->created_at->format('d M Y') }}
+                                            </span>
+                                        </div>
+
+                                        <h3 class="text-base font-bold text-ink">{{ $submission->title }}</h3>
+                                        <p class="text-xs text-text-muted">
+                                            Penulis: <span class="font-medium text-ink">{{ $submission->author }}</span>
+                                            @if ($submission->category) &bull; Kategori: {{ $submission->category }} @endif
+                                            @if ($submission->isbn) &bull; ISBN: {{ $submission->isbn }} @endif
+                                        </p>
+
+                                        @if ($submission->notes)
+                                            <p class="text-xs text-text-muted bg-surface-soft p-3 rounded-xl border border-line/60 mt-2">
+                                                {{ $submission->notes }}
+                                            </p>
+                                        @endif
+
+                                        @if ($submission->admin_notes)
+                                            <div class="mt-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs">
+                                                <span class="font-bold text-ink">Catatan Petugas:</span>
+                                                <p class="text-text-muted mt-0.5">{{ $submission->admin_notes }}</p>
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    @if ($submission->file_path)
+                                        <div class="shrink-0">
+                                            <a href="{{ asset('storage/' . $submission->file_path) }}" target="_blank" download class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line hover:border-brand-600 bg-surface text-xs font-semibold text-ink transition-colors shadow-2xs">
+                                                <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                                </svg>
+                                                <span>Unduh Lampiran</span>
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+
+                            @if (method_exists($bookSubmissions, 'hasPages') && $bookSubmissions->hasPages())
+                                <div class="mt-6">{{ $bookSubmissions->links() }}</div>
+                            @endif
+                        </div>
+                    @endif
                 @endif
             </div>
         </div>

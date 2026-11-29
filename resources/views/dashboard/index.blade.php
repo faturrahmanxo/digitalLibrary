@@ -34,7 +34,7 @@
 
                 <div class="flex flex-wrap items-center gap-3 shrink-0">
                     <a href="{{ route('home') }}" class="min-h-11 inline-flex items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50 shadow-md transition-all cursor-pointer">
-                        Jelajahi Portal Kampus &rarr;
+                        Jelajahi Portal Puslah &rarr;
                     </a>
                     <a href="{{ route('favorites.index') }}" class="min-h-11 inline-flex items-center justify-center rounded-xl bg-white/15 backdrop-blur-md border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/25 transition-all">
                         Buku Favorit ({{ $userFavoritesCount }})
@@ -265,18 +265,33 @@
         <!-- ============================================================== -->
 
         <!-- Modern Minimalist Welcome Hero Banner (Litera Forest Green & Ivory) -->
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1b4332] via-[#21503c] to-[#122e22] dark:from-[#133023] dark:via-[#193d2c] dark:to-[#0c1f16] border border-emerald-400/25 dark:border-emerald-500/20 px-5 py-4 sm:px-6 sm:py-5 text-white shadow-md mb-5 backdrop-blur-xl">
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1b4332] via-[#21503c] to-[#122e22] dark:from-[#133023] dark:via-[#193d2c] dark:to-[#0c1f16] border border-emerald-400/25 dark:border-emerald-500/20 px-5 py-3.5 sm:px-6 sm:py-4 text-white shadow-md mb-5 backdrop-blur-xl">
             <div class="relative z-10 space-y-1">
-                <p class="text-[11px] sm:text-xs font-semibold tracking-wider text-emerald-200/90 dark:text-emerald-300/90 uppercase font-sans">
-                    {{ $isAdmin ? 'Admin Dashboard — Sistem Sirkulasi Lengkap' : 'Dashboard Petugas — Operasional Sirkulasi' }}
-                </p>
+                <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-emerald-200/90 dark:text-emerald-300/90 font-sans">
+                    <span class="w-6 h-0.5 bg-emerald-300/80 rounded-full inline-block"></span>
+                    <span>{{ $isAdmin ? 'Admin Dashboard' : 'Dashboard Petugas' }}</span>
+                </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight font-sans">
                     Halo, {{ auth()->user()->name }}! 👋
                 </h1>
-                <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed font-normal max-w-3xl">
-                    {{ $isAdmin ? 'Pantau metrik perpustakaan, analitik sirkulasi, ketersediaan inventaris, dan aktivitas peminjaman secara menyeluruh.' : 'Kelola sirkulasi operasional, validasi pengajuan buku, konfirmasi pengambilan, dan pantau pengembalian harian.' }}
-                </p>
             </div>
+            
+            <!-- Subtle Watermark Book Element (Nyaru ke warna latar agar tidak sepi) -->
+            <div class="absolute right-3 sm:right-8 -bottom-3 sm:-bottom-2 pointer-events-none select-none text-emerald-300/20 dark:text-emerald-400/15" aria-hidden="true">
+                <svg class="w-24 h-24 sm:w-32 sm:h-32 -rotate-6 transform" viewBox="0 0 120 120" fill="none">
+                    <path d="M 20 85 A 42 42 0 0 1 100 85" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" opacity="0.6"/>
+                    <path d="M 60 40 C 45 32 30 35 15 42 L 15 88 C 30 81 45 78 60 86 C 75 78 90 81 105 88 L 105 42 C 90 35 75 32 60 40 Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 60 40 L 60 86" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M 25 54 C 36 49 48 48 55 52" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                    <path d="M 25 64 C 36 59 48 58 55 62" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                    <path d="M 25 74 C 36 69 48 68 55 72" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                    <path d="M 95 54 C 84 49 72 48 65 52" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                    <path d="M 95 64 C 84 59 72 58 65 62" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                    <path d="M 95 74 C 84 69 72 68 65 72" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                    <path d="M 60 22 Q 60 28 66 28 Q 60 28 60 34 Q 60 28 54 28 Q 60 28 60 22 Z" fill="currentColor" opacity="0.8"/>
+                </svg>
+            </div>
+
             <!-- Decorative subtle ambient glow -->
             <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-emerald-400/15 dark:bg-emerald-500/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
             <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-amber-400/10 dark:bg-brand-400/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
@@ -1030,20 +1045,16 @@
 
                         @if (!auth()->user()?->isAnggota())
                             <div>
-                                <label for="dash-member-select" class="block text-xs font-semibold text-ink mb-1.5">
+                                <label class="block text-xs font-semibold text-ink mb-1.5">
                                     Anggota Peminjam <span class="text-rose-500">*</span>
                                 </label>
-                                <select
-                                    id="dash-member-select"
+                                <x-member-select
                                     name="member_id"
+                                    id="dash-member-select"
+                                    :members="$allMembers ?? []"
+                                    placeholder="Pilih Anggota Peminjam..."
                                     required
-                                    class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line text-sm bg-surface text-ink focus:outline-2 focus:outline-focus"
-                                >
-                                    <option value="">-- Pilih Anggota Peminjam --</option>
-                                    @foreach ($allMembers ?? [] as $m)
-                                        <option value="{{ $m->id }}">{{ $m->name }} ({{ $m->member_code }})</option>
-                                    @endforeach
-                                </select>
+                                />
                                 <p id="err-dash-member" class="hidden text-xs text-rose-500 font-medium mt-1">Silakan pilih anggota peminjam.</p>
                             </div>
                         @else
@@ -1180,6 +1191,7 @@
 
     @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
         document.addEventListener('DOMContentLoaded', function () {
             // ==============================================================
             const trendData = @json($trendData ?? []);
@@ -1439,8 +1451,11 @@
                     if (memberSelect && !memberSelect.value) {
                         e.preventDefault();
                         if (errMember) errMember.classList.remove('hidden');
-                        memberSelect.classList.add('border-rose-500');
-                        memberSelect.focus();
+                        const trigger = document.getElementById('dash-member-select-trigger');
+                        if (trigger) {
+                            trigger.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+                            trigger.focus();
+                        }
                         hasError = true;
                     }
 

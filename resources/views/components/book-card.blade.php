@@ -1,104 +1,207 @@
-@props(['book', 'href' => null])
+@props([
+    'book',
+    'href' => null,
+    'admin' => false,
+])
 
 @php
-    $href = $href ?? route('books.show', $book);
-    $isPhysical = $book->isPhysical();
-    $categoryName = $book->category?->name ?? ($isPhysical ? 'Koleksi Fisik' : 'Pustaka Digital');
-    
-    // Status text & style logic
-    if ($isPhysical) {
-        $copies = (int) ($book->available_copies ?? $book->stock_available ?? 0);
-        if ($copies > 3) {
-            $statusLabel = 'Tersedia (' . $copies . ')';
-            $statusClass = 'text-emerald-700 dark:text-emerald-400 font-semibold';
-            $dotClass = 'bg-emerald-500';
-        } elseif ($copies > 0) {
-            $statusLabel = 'Stok Terbatas (' . $copies . ')';
-            $statusClass = 'text-amber-700 dark:text-amber-400 font-semibold';
-            $dotClass = 'bg-amber-500';
-        } else {
-            $statusLabel = 'Sedang Dipinjam';
-            $statusClass = 'text-rose-600 dark:text-rose-400 font-semibold';
-            $dotClass = 'bg-rose-500';
-        }
-    } else {
-        if ($book->read_url && ($book->download_url || $book->hasDownload())) {
-            $statusLabel = 'Baca & Unduh';
-        } elseif ($book->read_url) {
-            $statusLabel = 'Baca Online';
-        } elseif ($book->download_url || $book->hasDownload()) {
-            $statusLabel = 'Unduh';
-        } else {
-            $statusLabel = 'Akses Digital';
-        }
-        $statusClass = 'text-brand-600 dark:text-brand-400 font-semibold';
-        $dotClass = 'bg-brand-500';
-    }
-
-    $descriptionText = $book->synopsis ?: ($book->description ?: ($isPhysical ? 'Koleksi buku referensi perpustakaan yang dapat dipinjam di loket sirkulasi.' : 'Buku digital yang dapat diakses secara daring atau diunduh untuk kebutuhan riset.'));
+    $href = $href ?? ($admin ? route('books.manage', $book) : route('books.show', $book));
+    $coverUrl = filled($book->cover_path) ? asset('storage/' . $book->cover_path) : null;
+    $hasCover = filled($coverUrl);
+    $author = filled($book->author) ? $book->author : 'Penulis tidak diketahui';
+    $year = $book->publication_year ? (string) $book->publication_year : null;
+    $isPhysical = $book->collection_type === 'physical' || (method_exists($book, 'isPhysical') && $book->isPhysical());
+    $typeLabel = $isPhysical ? 'buku fisik' : ($book->collection_type === 'novel' ? 'novel' : 'e-book');
+    $categoryName = $book->category?->name;
+    $totalCopies = (int) ($book->total_copies ?? $book->stock_total ?? 0);
+    $availableCopies = (int) ($book->available_copies ?? $book->stock_available ?? 0);
 @endphp
 
-<a
-    {{ $attributes->merge(['class' => 'group card-interactive bg-surface rounded-2xl border border-line p-3.5 sm:p-4 shadow-xs hover:border-brand-400 flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer w-full']) }}
-    href="{{ $href }}"
-    title="{{ $book->title }}"
->
-    <div>
-        <!-- Cover Book (Aspect 4/5 - Unified Style) -->
-        <div class="w-full aspect-[4/5] rounded-xl bg-gradient-to-tr from-brand-800 via-brand-600 to-brand-400 text-white p-3.5 sm:p-4 flex flex-col justify-between shadow-xs mb-3.5 relative overflow-hidden group-hover:scale-[1.03] transition-transform duration-300 ease-out {{ !filled($book->cover_path) ? 'book-cover-fallback' : '' }}" role="img" aria-label="Sampul {{ $book->collection_type === 'novel' ? 'novel' : ($isPhysical ? 'buku' : 'e-book') }} tidak tersedia untuk {{ $book->title }}">
-            @if (filled($book->cover_path))
-                <img src="{{ asset('storage/' . $book->cover_path) }}" alt="Sampul {{ $book->collection_type === 'novel' ? 'novel' : ($isPhysical ? 'buku' : 'e-book') }} {{ $book->title }}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-            @endif
-            
-            <!-- Category Badge Inside Cover (only if non-empty category) -->
-            @if (filled($book->category?->name))
-                <span class="relative z-10 text-[10px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-md px-2 py-0.5 rounded w-max border border-white/20 truncate max-w-full text-white">
-                    {{ $categoryName }}
-                </span>
-            @else
-                <span></span>
-            @endif
+@if ($admin)
+    <!-- ================================================================= -->
+    <!-- ADMIN / DASHBOARD DATA BUKU CARD                                  -->
+    <!-- ================================================================= -->
+    <div {{ $attributes->merge(['class' => 'w-full group relative flex flex-col bg-surface rounded-2xl border border-line overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-brand-500/50 hover:-translate-y-1']) }}>
+        <!-- Full Cover Container with Stock Pill & Action Icon Buttons on Top -->
+        <div class="relative w-full aspect-[3/4] overflow-hidden">
+            <a href="{{ $href }}" class="block w-full h-full focus-visible:outline-2 focus-visible:outline-focus" title="{{ $book->title }}">
+                @if ($hasCover)
+                    <img
+                        src="{{ $coverUrl }}"
+                        alt="Sampul {{ $typeLabel }} {{ $book->title }}"
+                        loading="lazy"
+                        decoding="async"
+                        class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                    >
+                @else
+                    <div class="book-cover-fallback w-full h-full flex flex-col items-center justify-center p-4 text-center" aria-label="Sampul {{ $typeLabel }} tidak tersedia untuk {{ $book->title }}" role="img">
+                        <span class="font-serif font-bold text-4xl tracking-wide text-white" aria-hidden="true">LT</span>
+                    </div>
+                @endif
+            </a>
 
-            <div class="relative z-10">
-                <p class="text-[11px] uppercase tracking-wider text-white/70 font-semibold mb-0.5">Litera</p>
-                <p class="text-xs font-bold leading-snug line-clamp-2 text-white">
-                    <span class="sr-only">LT</span>
-                    {{ $book->title }}
-                </p>
+            <!-- Top Overlay Bar on Cover: Left = Jenis Koleksi Badge, Right = Lihat, Ubah, Hapus Icons -->
+            <div class="absolute top-2.5 inset-x-2.5 z-10 flex items-center justify-between gap-1.5 pointer-events-none">
+                <!-- Left: Collection Type Badge (Matching Tabel Terpusat, No Dot) -->
+                <div class="pointer-events-auto">
+                    @if ($isPhysical)
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50/95 text-emerald-700 dark:bg-emerald-950/90 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 backdrop-blur-md shadow-sm">
+                            Buku Fisik
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50/95 text-blue-700 dark:bg-blue-950/90 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50 backdrop-blur-md shadow-sm">
+                            E-book
+                        </span>
+                    @endif
+                </div>
+
+                <!-- Right: Action Icons (Lihat, Ubah, Hapus) -->
+                <div class="flex items-center gap-1 pointer-events-auto">
+                    <!-- Lihat (Detail) -->
+                    <a
+                        href="{{ $href }}"
+                        title="Lihat Detail Buku"
+                        aria-label="Lihat detail {{ $book->title }}"
+                        class="w-7 h-7 rounded-full bg-white/95 dark:bg-surface/95 backdrop-blur-md text-ink hover:text-brand-600 dark:hover:text-brand-400 hover:scale-105 flex items-center justify-center shadow-sm border border-black/5 dark:border-white/10 transition-all"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </a>
+
+                    <!-- Ubah (Edit) -->
+                    @can('update', $book)
+                        <a
+                            href="{{ route('books.edit', $book) }}"
+                            title="Ubah Data Buku"
+                            aria-label="Ubah {{ $book->title }}"
+                            class="w-7 h-7 rounded-full bg-white/95 dark:bg-surface/95 backdrop-blur-md text-ink hover:text-brand-600 dark:hover:text-brand-400 hover:scale-105 flex items-center justify-center shadow-sm border border-black/5 dark:border-white/10 transition-all"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                        </a>
+                    @endcan
+
+                    <!-- Hapus (Delete / Archive) -->
+                    @can('delete', $book)
+                        <button
+                            type="button"
+                            data-archive-action="{{ route('books.destroy', $book) }}"
+                            data-archive-title="Arsipkan Buku?"
+                            data-archive-desc="Buku '{{ $book->title }}' akan diarsipkan dari katalog aktif namun data sirkulasi peminjaman tetap tersimpan."
+                            data-archive-label="Ya, Arsipkan"
+                            title="Hapus / Arsipkan Buku"
+                            aria-label="Hapus {{ $book->title }}"
+                            class="w-7 h-7 rounded-full bg-white/95 dark:bg-surface/95 backdrop-blur-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:scale-105 flex items-center justify-center shadow-sm border border-black/5 dark:border-white/10 transition-all cursor-pointer"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    @endcan
+                </div>
             </div>
         </div>
 
-        <!-- Card Body Content -->
-        <div class="space-y-1">
-            <h3 class="text-sm font-bold text-ink leading-snug line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                {{ $book->title }}
-            </h3>
-            
-            <p class="text-xs text-text-muted line-clamp-1 flex items-center gap-1.5">
-                <span>{{ $book->author ?: 'Litera' }}</span>
-                @if ($book->publication_year)
-                    <span>·</span>
-                    <span class="font-year font-bold text-xs sm:text-sm text-ink/90 tabular-nums">{{ $book->publication_year }}</span>
+        <!-- Bottom Card Body: Judul, Penulis: ..., Kategori & Tersedia -->
+        <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between bg-surface">
+            <div>
+                <h3 class="text-sm font-semibold text-ink leading-snug line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors font-sans" title="{{ $book->title }}">
+                    <a href="{{ $href }}" class="focus-visible:outline-none">{{ $book->title }}</a>
+                </h3>
+                <p class="text-xs text-text-muted truncate mt-1 font-sans">
+                    Penulis: {{ $author }}
+                </p>
+                @if ($year)
+                    <div class="mt-1.5 flex items-center">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-line/70 dark:border-white/10 bg-surface-soft/60 text-[10px] font-medium text-text-muted tabular-nums">
+                            {{ $year }}
+                        </span>
+                    </div>
                 @endif
-            </p>
+            </div>
 
-            <!-- Deskripsi Singkat 2-3 Baris -->
-            <p class="text-[11px] text-text-muted line-clamp-2 leading-relaxed mt-1 font-sans">
-                {{ $descriptionText }}
-            </p>
+            <div class="mt-3 pt-2 flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-text-muted truncate">
+                    {{ $categoryName ?: 'Umum' }}
+                </span>
+
+                @if ($isPhysical)
+                    <span class="px-2.5 py-0.5 rounded-full {{ $availableCopies > 0 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400' }} text-[11px] font-bold shrink-0 tabular-nums">
+                        {{ $availableCopies }} tersedia
+                    </span>
+                @else
+                    <span class="px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 text-[11px] font-bold shrink-0">
+                        Digital
+                    </span>
+                @endif
+            </div>
         </div>
     </div>
+@else
+    <!-- ================================================================= -->
+    <!-- PUBLIC / LANDING PAGE & CATALOG BOOK CARD                         -->
+    <!-- ================================================================= -->
+    <div {{ $attributes->merge(['class' => 'w-full group relative flex flex-col bg-surface rounded-2xl border border-line overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-brand-500/50 hover:-translate-y-1']) }}>
+        <a
+            href="{{ $href }}"
+            class="flex flex-col flex-1 w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            title="{{ $book->title }}"
+            aria-label="{{ $book->title }} oleh {{ $author }}{{ $year ? ' (' . $year . ')' : '' }}"
+        >
+            <!-- Full Cover Container: Top-Left = Category Badge, Top-Right = Eye Icon -->
+            <div class="relative w-full aspect-[3/4] overflow-hidden">
+                @if ($hasCover)
+                    <img
+                        src="{{ $coverUrl }}"
+                        alt="Sampul {{ $typeLabel }} {{ $book->title }}"
+                        loading="lazy"
+                        decoding="async"
+                        class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                    >
+                @else
+                    <div class="book-cover-fallback w-full h-full flex flex-col items-center justify-center p-4 text-center" aria-label="Sampul {{ $typeLabel }} tidak tersedia untuk {{ $book->title }}" role="img">
+                        <span class="font-serif font-bold text-4xl tracking-wide text-white" aria-hidden="true">LT</span>
+                    </div>
+                @endif
 
-    <!-- Bottom Row: Status / Availability & Detail Link -->
-    <div class="pt-3 border-t border-line mt-3 flex items-center justify-between text-xs font-sans">
-        <div class="flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }} shrink-0"></span>
-            <span class="text-[11px] {{ $statusClass }}">{{ $statusLabel }}</span>
-        </div>
-        <span class="font-semibold text-brand-600 dark:text-brand-400 group-hover:underline flex items-center gap-0.5">
-            <span>Detail</span>
-            <span>&rarr;</span>
-        </span>
+                <!-- Pojok Kiri Atas Sampul: Kategori -->
+                @if (filled($categoryName))
+                    <span class="absolute top-2.5 left-2.5 z-10 max-w-[calc(100%-3.75rem)] truncate rounded-full bg-white/90 dark:bg-surface/90 backdrop-blur-md border border-black/5 dark:border-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 shadow-xs">
+                        {{ $categoryName }}
+                    </span>
+                @endif
+
+                <!-- Icon Mata untuk Melihat Detail Buku -->
+                <span
+                    class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-white/90 dark:bg-surface/90 backdrop-blur-md border border-black/5 dark:border-white/10 text-ink group-hover:text-brand-600 dark:group-hover:text-brand-400 group-hover:scale-105 flex items-center justify-center shadow-xs transition-all"
+                    title="Lihat Detail Buku"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                </span>
+            </div>
+
+            <!-- Di Bawah Sampul: Judul & Penulis -->
+            <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-start bg-surface">
+                <h3 class="text-sm font-semibold text-ink leading-snug line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors font-sans" title="{{ $book->title }}">
+                    {{ $book->title }}
+                </h3>
+                <p class="text-xs text-text-muted truncate mt-1 font-sans">
+                    {{ $author }}
+                </p>
+                @if ($year)
+                    <div class="mt-2 flex items-center">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-line/70 dark:border-white/10 bg-surface-soft/60 text-[10px] font-medium text-text-muted tabular-nums">
+                            {{ $year }}
+                        </span>
+                    </div>
+                @endif
+            </div>
+        </a>
     </div>
-</a>
+@endif

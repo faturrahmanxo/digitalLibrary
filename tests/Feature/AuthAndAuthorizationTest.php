@@ -258,16 +258,15 @@ class AuthAndAuthorizationTest extends TestCase
             'email' => 'anggota.test@perpustakaan.local',
         ]);
 
-        // Anggota can login and view dashboard
+        // Anggota can login and is redirected to home from internal dashboard
         $this->actingAs($anggota)->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('id="theme-toggle-btn"', false);
+            ->assertRedirect(route('home'));
 
         // Anggota can view catalog books
         $this->actingAs($anggota)->get(route('books.index'))->assertOk();
 
-        // Anggota can view borrowing list (their own)
-        $this->actingAs($anggota)->get(route('borrowings.index'))->assertOk();
+        // Anggota accessing borrowings.index is redirected to public collection portal
+        $this->actingAs($anggota)->get(route('borrowings.index'))->assertRedirect(route('collection.index'));
 
         // Anggota is forbidden from creating borrowings
         $this->actingAs($anggota)->get(route('borrowings.create'))->assertForbidden();
@@ -311,8 +310,8 @@ class AuthAndAuthorizationTest extends TestCase
             $this->assertSame(5, $book->fresh()->stock_available);
         }
 
-        // Anggota can view their borrowing transaction detail
-        $this->actingAs($anggota)->get(route('borrowings.show', $borrowing))->assertOk();
+        // Anggota accessing borrowings.show is redirected to collection portal
+        $this->actingAs($anggota)->get(route('borrowings.show', $borrowing))->assertRedirect(route('collection.index', ['tab' => 'pengajuan']));
 
         // Also test through borrowings.store route with automatic member binding
         $book2 = Book::factory()->create([

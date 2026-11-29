@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePublisherRequest;
 use App\Http\Requests\UpdatePublisherRequest;
 use App\Models\Publisher;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,11 +50,19 @@ class PublisherController extends Controller
         ]);
     }
 
-    public function store(StorePublisherRequest $request): RedirectResponse
+    public function store(StorePublisherRequest $request): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Publisher::class);
 
-        Publisher::create($request->validated());
+        $publisher = Publisher::create($request->validated());
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Penerbit berhasil ditambahkan.',
+                'data' => $publisher,
+            ], 201);
+        }
 
         return redirect()
             ->route('publishers.index')

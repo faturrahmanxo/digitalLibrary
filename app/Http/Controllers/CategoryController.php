@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,8 +29,8 @@ class CategoryController extends Controller
                     $sub->whereHas('books', function ($bq) use ($genre) {
                         $bq->where('collection_type', $genre);
                     })
-                    ->orWhere('description', 'like', "%{$genre}%")
-                    ->orWhere('name', 'like', "%{$genre}%");
+                        ->orWhere('description', 'like', "%{$genre}%")
+                        ->orWhere('name', 'like', "%{$genre}%");
                 });
             })
             ->when($search !== '', function ($query) use ($search) {
@@ -54,16 +55,24 @@ class CategoryController extends Controller
         Gate::authorize('create', Category::class);
 
         return view('categories.form', [
-            'category' => new Category(),
+            'category' => new Category,
             'isEdit' => false,
         ]);
     }
 
-    public function store(StoreCategoryRequest $request): RedirectResponse
+    public function store(StoreCategoryRequest $request): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Category::class);
 
-        Category::create($request->validated());
+        $category = Category::create($request->validated());
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Kategori berhasil ditambahkan.',
+                'data' => $category,
+            ], 201);
+        }
 
         return redirect()
             ->route('categories.index')

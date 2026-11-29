@@ -4,8 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Layanan Perpustakaan Kampus — Litera</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <title>Layanan Perpustakaan</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png?v=4') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico?v=4') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png?v=4') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -39,7 +41,7 @@
                     LAYANAN &amp; FASILITAS
                 </span>
                 <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-ink tracking-tight font-serif">
-                    Layanan Perpustakaan Kampus
+                    Layanan Perpustakaan Puslah
                 </h1>
                 <p class="text-sm sm:text-base text-text-muted max-w-2xl mx-auto leading-relaxed">
                     Menyediakan fasilitas komprehensif bagi sivitas akademika dalam kegiatan belajar, riset ilmiah, dan pemenuhan syarat kelulusan akademik.
@@ -60,7 +62,7 @@
                     </div>
                     <h3 class="text-lg font-bold text-ink">1. Layanan Keanggotaan &amp; Sirkulasi</h3>
                     <p class="text-xs text-text-muted mt-2 leading-relaxed">
-                        Layanan pendaftaran keanggotaan perpustakaan bagi seluruh sivitas akademika kampus (mahasiswa aktif, dosen pengajar, dan tenaga kependidikan). Melayani peminjaman mandiri buku teks kuliah, buku diktat acuan, serta pengembalian dan perpanjangan masa pinjam.
+                        Layanan pendaftaran keanggotaan perpustakaan bagi seluruh sivitas akademika Puslah (mahasiswa aktif, dosen pengajar, dan tenaga kependidikan). Melayani peminjaman mandiri buku teks kuliah, buku diktat acuan, serta pengembalian dan perpanjangan masa pinjam.
                     </p>
                     <div class="mt-4 pt-4 border-t border-line text-xs font-semibold text-brand-600 dark:text-brand-400">
                         Maksimal peminjaman 3 judul per anggota
@@ -76,7 +78,7 @@
                     </div>
                     <h3 class="text-lg font-bold text-ink">2. E-Resources &amp; Database Jurnal Internasional</h3>
                     <p class="text-xs text-text-muted mt-2 leading-relaxed">
-                        Akses teks lengkap ribuan artikel ilmiah bereputasi dunia dari penyedia terkemuka seperti <strong>Emerald Insight</strong>, <strong>IGI Global InfoSci</strong>, dan kerja sama Perpustakaan Nasional RI (Perpusnas), yang dapat diakses secara gratis dari jaringan kampus.
+                        Akses teks lengkap ribuan artikel ilmiah bereputasi dunia dari penyedia terkemuka seperti <strong>Emerald Insight</strong>, <strong>IGI Global InfoSci</strong>, dan kerja sama Perpustakaan Nasional RI (Perpusnas), yang dapat diakses secara gratis dari jaringan Puslah.
                     </p>
                     <div class="mt-4 pt-4 border-t border-line text-xs font-semibold text-brand-600 dark:text-brand-400">
                         Akses penuh PDF teks ilmiah
@@ -152,7 +154,7 @@
             <div class="p-8 rounded-3xl bg-surface border border-line text-center space-y-4 shadow-sm">
                 <h3 class="text-xl font-bold text-ink">Mulai Gunakan Layanan Perpustakaan Hari Ini</h3>
                 <p class="text-xs sm:text-sm text-text-muted max-w-xl mx-auto leading-relaxed">
-                    Masuk dengan akun sivitas kampus Anda untuk mulai meminjam buku fisik, membaca buku digital, atau menandai buku favorit Anda.
+                    Masuk dengan akun sivitas Puslah Anda untuk mulai meminjam buku fisik, membaca buku digital, atau menandai buku favorit Anda.
                 </p>
                 <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
                     <a href="{{ route('catalog.index') }}" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-sm">

@@ -37,7 +37,7 @@
                         value="{{ old('member_code', $member->member_code) }}"
                         aria-invalid="{{ $errors->has('member_code') ? 'true' : 'false' }}"
                         @if($errors->has('member_code')) aria-describedby="member-code-error" @endif
-                        placeholder="AGT-00042"
+                        placeholder="AGT-FAT01"
                         class="w-full min-h-11 px-3.5 py-2 rounded-control border {{ $errors->has('member_code') ? 'border-danger-fg' : 'border-line' }} bg-surface text-ink text-sm font-mono focus:outline-2 focus:outline-focus"
                     >
                     @error('member_code')
@@ -57,7 +57,7 @@
                         value="{{ old('name', $member->name) }}"
                         aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
                         @if($errors->has('name')) aria-describedby="name-error" @endif
-                        placeholder="Contoh: Alya Pratama"
+                        placeholder="Contoh: Fatur"
                         class="w-full min-h-11 px-3.5 py-2 rounded-control border {{ $errors->has('name') ? 'border-danger-fg' : 'border-line' }} bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
                     >
                     @error('name')

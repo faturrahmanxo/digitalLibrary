@@ -301,6 +301,7 @@ class DigitalBorrowingTest extends TestCase
             'author' => 'Penulis Novel',
             'collection_type' => 'novel',
             'category_id' => $category->id,
+            'publication_year' => 2024,
             'stock_total' => 3,
             'synopsis' => 'Sinopsis asli novel.',
             'digital_license_count' => 50,

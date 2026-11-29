@@ -1,7 +1,7 @@
 <x-layouts.app title="Buku Favorit">
     <x-slot:breadcrumbs>
         <div class="flex items-center gap-2">
-            <a href="{{ route('home') }}" class="hover:text-ink">Beranda Kampus</a>
+            <a href="{{ route('home') }}" class="hover:text-ink">Beranda Puslah</a>
             <span>/</span>
             <span class="text-ink font-semibold">Buku Favorit</span>
         </div>
@@ -15,7 +15,7 @@
                 <p class="text-sm text-text-muted mt-1">Daftar buku dan karya ilmiah yang Anda simpan untuk dibaca atau dipinjam.</p>
             </div>
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition-all">
-                Jelajahi Katalog Kampus &rarr;
+                Jelajahi Katalog Puslah &rarr;
             </a>
         </div>
 

@@ -17,8 +17,12 @@ use Illuminate\View\View;
 
 class BorrowingController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if ($request->user()?->isAnggota()) {
+            return redirect()->route('collection.index');
+        }
+
         Gate::authorize('viewAny', Borrowing::class);
 
         $search = trim((string) $request->query('q', ''));
@@ -69,7 +73,7 @@ class BorrowingController extends Controller
             ->get();
 
         $members = ($request->user()?->isAdmin() || $request->user()?->isPetugas())
-            ? Member::orderBy('name')->get()
+            ? Member::with('user')->orderBy('name')->get()
             : collect();
 
         return view('borrowings.index', [
@@ -89,7 +93,7 @@ class BorrowingController extends Controller
 
         Gate::authorize('create', Borrowing::class);
 
-        $members = Member::orderBy('name')->get();
+        $members = Member::with('user')->orderBy('name')->get();
         $books = Book::with('category')
             ->where('collection_type', '!=', Book::COLLECTION_TYPE_EBOOK)
             ->orderBy('title')
@@ -130,7 +134,7 @@ class BorrowingController extends Controller
             }
 
             return redirect()
-                ->route('borrowings.show', $borrowing)
+                ->route('collection.index', ['tab' => 'pengajuan'])
                 ->with('success', 'Pengajuan peminjaman buku berhasil diajukan dan menunggu persetujuan petugas perpustakaan.');
         }
 
@@ -190,7 +194,7 @@ class BorrowingController extends Controller
             }
 
             return redirect()
-                ->route('borrowings.show', $borrowing)
+                ->route('books.show', $book)
                 ->with('success', "Pengajuan peminjaman untuk buku \"{$book->title}\" berhasil dikirim dan menunggu persetujuan petugas.");
         }
 
@@ -221,9 +225,15 @@ class BorrowingController extends Controller
             ->with('success', "Buku \"{$book->title}\" berhasil dipinjam! Harap kembalikan buku sebelum {$borrowing->due_date?->format('d M Y')}.");
     }
 
-    public function show(Borrowing $borrowing): View
+    public function show(Borrowing $borrowing): View|RedirectResponse
     {
         Gate::authorize('view', $borrowing);
+
+        if (auth()->user()?->isAnggota()) {
+            return redirect()
+                ->route('collection.index', ['tab' => 'pengajuan'])
+                ->with('success', 'Detail peminjaman Anda dapat dipantau langsung di halaman Koleksi Saya.');
+        }
 
         $borrowing->load([
             'items.book',

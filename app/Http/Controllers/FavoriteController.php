@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\BookSubmission;
 use App\Models\Borrowing;
 use App\Models\Favorite;
 use Illuminate\Http\JsonResponse;
@@ -28,6 +29,7 @@ class FavoriteController extends Controller
                 'daftar-pengajuan',
                 'peminjaman-aktif',
                 'riwayat',
+                'pengajuan-buku',
             ], true),
             404
         );
@@ -71,11 +73,13 @@ class FavoriteController extends Controller
             ->count();
 
         $favoritesCount = $user->favoriteBooks()->count();
+        $submissionsCount = BookSubmission::where('user_id', $user->id)->count();
 
         // Data based on active tab
         $activeBorrowings = null;
         $pendingBorrowings = null;
         $historyBorrowings = null;
+        $bookSubmissions = null;
         $ebooks = collect();
         $novels = collect();
         $physicalBooks = collect();
@@ -101,6 +105,11 @@ class FavoriteController extends Controller
                 ])
                 ->latest('id')
                 ->paginate(10, ['*'], 'history_page')
+                ->withQueryString();
+        } elseif ($tab === 'pengajuan-buku') {
+            $bookSubmissions = BookSubmission::where('user_id', $user->id)
+                ->latest('id')
+                ->paginate(10, ['*'], 'submissions_page')
                 ->withQueryString();
         } elseif ($tab === 'daftar-bacaan') {
             $ebooks = $user->favoriteBooks()
@@ -130,6 +139,7 @@ class FavoriteController extends Controller
             'activeBorrowings' => $activeBorrowings,
             'pendingBorrowings' => $pendingBorrowings,
             'historyBorrowings' => $historyBorrowings,
+            'bookSubmissions' => $bookSubmissions,
             'ebooks' => $ebooks,
             'novels' => $novels,
             'physicalBooks' => $physicalBooks,
@@ -137,6 +147,7 @@ class FavoriteController extends Controller
             'pendingCount' => $pendingCount,
             'historyCount' => $historyCount,
             'favoritesCount' => $favoritesCount,
+            'submissionsCount' => $submissionsCount,
         ]);
     }
 
@@ -149,12 +160,12 @@ class FavoriteController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'status' => 'unauthenticated',
-                    'message' => 'Silakan masuk dengan akun kampus terlebih dahulu.',
+                    'message' => 'Silakan masuk dengan akun Puslah terlebih dahulu.',
                     'redirect' => route('login'),
                 ], 401);
             }
 
-            return redirect()->guest(route('login'))->with('status', 'Silakan masuk dengan akun kampus untuk menyimpan buku ke favorit.');
+            return redirect()->guest(route('login'))->with('status', 'Silakan masuk dengan akun Puslah untuk menyimpan buku ke favorit.');
         }
 
         $user = Auth::user();

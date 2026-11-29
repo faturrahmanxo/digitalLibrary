@@ -13,7 +13,7 @@ use Illuminate\View\View;
 class InfoController extends Controller
 {
     /**
-     * Tampilkan Halaman Profil & Sejarah Perpustakaan Kampus
+     * Tampilkan Halaman Profil & Sejarah Perpustakaan Puslah
      */
     public function profil(): View
     {
@@ -31,7 +31,7 @@ class InfoController extends Controller
     }
 
     /**
-     * Tampilkan Halaman Layanan Perpustakaan Kampus
+     * Tampilkan Halaman Layanan Perpustakaan Puslah
      */
     public function layanan(): View
     {

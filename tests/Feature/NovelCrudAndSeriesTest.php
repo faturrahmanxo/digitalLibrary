@@ -95,12 +95,12 @@ class NovelCrudAndSeriesTest extends TestCase
         $physicalResponse->assertOk();
         $physicalResponse->assertSee('Katalog Buku Fisik');
         $physicalResponse->assertSee('Koleksi Fisik Perpustakaan');
-        $physicalResponse->assertSee('Tersedia di Rak Kampus.');
+        $physicalResponse->assertSee('Tersedia di Rak Puslah.');
 
         $ebookResponse = $this->get(route('catalog.index', ['collection_type' => 'ebook']));
         $ebookResponse->assertOk();
         $ebookResponse->assertSee('Katalog E-Book');
-        $ebookResponse->assertSee('Pustaka Digital Kampus');
+        $ebookResponse->assertSee('Pustaka Digital Puslah');
         $ebookResponse->assertSee('Akses Digital & Kapan Saja.');
     }
 

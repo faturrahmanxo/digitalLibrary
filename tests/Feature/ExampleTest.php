@@ -123,8 +123,7 @@ class ExampleTest extends TestCase
         $response = $this->post(route('register.submit'), [
             'name' => 'Budi Santoso',
             'email' => 'budi@example.test',
-            'password' => 'secret123',
-            'password_confirmation' => 'secret123',
+            'password' => 'Secret123!',
         ]);
 
         $response->assertRedirect(route('login'))
@@ -145,7 +144,7 @@ class ExampleTest extends TestCase
 
         $this->post(route('login.submit'), [
             'email' => 'budi@example.test',
-            'password' => 'secret123',
+            'password' => 'Secret123!',
         ])->assertRedirect(route('home'));
 
         $this->assertAuthenticated();
@@ -164,8 +163,8 @@ class ExampleTest extends TestCase
         $registerResponse = $this->get(route('register'));
         $registerResponse->assertOk()
             ->assertSee('id="theme-toggle-btn"', false)
-            ->assertSee('Buat Akun Litera')
-            ->assertSee('nama@email.com')
+            ->assertSee('Buat Akun Puslah')
+            ->assertSee('Masukkan email')
             ->assertDontSee('kampus')
             ->assertDontSee('akademika')
             ->assertDontSee('sivitas');
@@ -210,7 +209,7 @@ class ExampleTest extends TestCase
 
         $response->assertOk()
             ->assertSee('id="theme-toggle-btn"', false)
-            ->assertSee('Profil &amp; Sejarah Perpustakaan Kampus', false)
+            ->assertSee('Profil &amp; Sejarah Perpustakaan Puslah', false)
             ->assertSee('Sejarah Perkembangan Perpustakaan')
             ->assertSee('Visi &amp; Misi Perpustakaan', false);
     }
@@ -224,7 +223,7 @@ class ExampleTest extends TestCase
 
         $response->assertOk()
             ->assertSee('id="theme-toggle-btn"', false)
-            ->assertSee('Layanan Perpustakaan Kampus')
+            ->assertSee('Layanan Perpustakaan Puslah')
             ->assertSee('Layanan Keanggotaan &amp; Sirkulasi', false)
             ->assertSee('E-Resources &amp; Database Jurnal Internasional', false)
             ->assertSee('Repositori Karya Ilmiah &amp; Skripsi', false);

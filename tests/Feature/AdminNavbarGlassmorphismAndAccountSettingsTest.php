@@ -63,7 +63,7 @@ class AdminNavbarGlassmorphismAndAccountSettingsTest extends TestCase
         $response->assertOk();
         // Redesigned modern hero banner with legible text
         $response->assertSee('Halo, '.$admin->name.'! 👋');
-        $response->assertSee('Admin Dashboard — Sistem Sirkulasi Lengkap');
+        $response->assertSee('Admin Dashboard');
 
         // Sidebar Account Settings link present with 3 dedicated page submenus
         $response->assertSee('id="sidebar-account-settings-link"', false);

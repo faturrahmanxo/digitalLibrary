@@ -26,7 +26,7 @@
                 </svg>
             </div>
             <div class="absolute top-4 left-4 inline-flex items-center rounded-full bg-canvas/90 px-3 py-1.5 shadow-sm backdrop-blur-md dark:bg-surface/90">
-                <img src="{{ asset('images/logo-Litera.png') }}" alt="Litera" width="1326" height="529" class="h-5 w-auto object-contain">
+                <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-5 w-auto object-contain dark:brightness-0 dark:invert">
             </div>
         </div>
 
@@ -34,35 +34,26 @@
         <div class="relative z-20 w-full md:w-[50%] lg:w-[45%] xl:w-[40%] min-h-screen flex flex-col justify-between p-6 sm:p-10 md:p-12 lg:p-14 overflow-y-auto auth-box font-sans">
             <div class="my-auto py-4 w-full max-w-sm mx-auto md:mx-0">
                 
-                <!-- Clean Litera Branding Lockup -->
+                <!-- Clean Puslah Branding Lockup -->
                 <div class="mb-5">
-                    <img src="{{ asset('images/logo-Litera.png') }}" alt="Litera" width="1326" height="529" class="h-10 w-auto object-contain">
+                    <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-10 w-auto object-contain dark:brightness-0 dark:invert">
                 </div>
 
                 <!-- Clean Simplified Title -->
                 <div class="mb-5">
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight font-serif">Buat Akun Litera</h1>
-                    <p class="mt-1 text-sm text-text-muted font-sans">Daftar untuk menjelajahi koleksi dan layanan Litera.</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight font-serif">Buat Akun Puslah</h1>
+                    <p class="mt-1 text-sm text-text-muted font-sans">Daftar untuk menjelajahi koleksi dan layanan Puslah.</p>
                 </div>
 
-                @if ($errors->any())
-                    <div role="alert" class="mb-5 rounded-xl bg-danger-bg border border-danger-fg/25 p-3.5 text-sm text-danger-fg">
-                        <p class="font-semibold text-xs uppercase tracking-wider mb-1">Gagal Mendaftar:</p>
-                        <ul class="list-disc list-inside space-y-0.5 text-xs sm:text-sm">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+
 
                 <form method="POST" action="{{ route('register.submit') }}" class="space-y-4" novalidate id="register-form" autocomplete="off">
                     @csrf
 
-                    <!-- Full Name Field -->
+                    <!-- Username Field -->
                     <div>
                         <label for="name" class="block text-sm font-medium text-ink mb-1.5">
-                            Nama Lengkap <span class="text-danger-fg" aria-hidden="true">*</span>
+                            Username <span class="text-danger-fg" aria-hidden="true">*</span>
                         </label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
@@ -77,8 +68,8 @@
                                 value="{{ old('name') }}"
                                 required
                                 autofocus
-                                autocomplete="name"
-                                placeholder="Contoh: Muhammad Farhan"
+                                autocomplete="username"
+                                placeholder="Masukkan username"
                                 class="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border {{ $errors->has('name') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-xs"
                             >
                         </div>
@@ -105,7 +96,7 @@
                                 value="{{ old('email') }}"
                                 required
                                 autocomplete="off"
-                                placeholder="nama@email.com"
+                                placeholder="Masukkan email"
                                 class="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-xs"
                             >
                         </div>
@@ -114,53 +105,34 @@
                         @enderror
                     </div>
 
-                    <!-- Password Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <!-- Password Field -->
-                        <div>
-                            <label for="password" class="block text-sm font-medium text-ink mb-1.5">
-                                Kata Sandi <span class="text-danger-fg" aria-hidden="true">*</span>
-                            </label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                    </svg>
-                                </div>
-                                <input
-                                    id="password"
-                                    name="password"
-                                    type="password"
-                                    required
-                                    autocomplete="new-password"
-                                    placeholder="Min. 6 karakter"
-                                    class="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-xs"
-                                >
+                    <!-- Password Field (Single field: min 6 chars, 1 uppercase, 1 symbol) -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-ink mb-1.5">
+                            Kata Sandi <span class="text-danger-fg" aria-hidden="true">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
                             </div>
+                            <input
+                                id="password"
+                                name="password"
+                                type="password"
+                                required
+                                autocomplete="new-password"
+                                placeholder="Masukkan kata sandi"
+                                class="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-xs"
+                            >
                         </div>
-
-                        <!-- Confirm Password Field -->
-                        <div>
-                            <label for="password_confirmation" class="block text-sm font-medium text-ink mb-1.5">
-                                Konfirmasi <span class="text-danger-fg" aria-hidden="true">*</span>
-                            </label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                    </svg>
-                                </div>
-                                <input
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    type="password"
-                                    required
-                                    autocomplete="new-password"
-                                    placeholder="Ulangi sandi"
-                                    class="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border border-line bg-surface text-ink text-sm placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-xs"
-                                >
-                            </div>
-                        </div>
+                        <!-- Requirement text shown only when user types password -->
+                        <p id="password-requirement-hint" class="mt-1.5 text-[11px] text-text-muted hidden transition-all duration-200">
+                            Wajib minimal 6 karakter, mengandung minimal 1 huruf besar dan 1 simbol.
+                        </p>
+                        @error('password')
+                            <p class="mt-1 text-xs font-medium text-danger-fg">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Clean Full-Width Submit Button -->
@@ -184,7 +156,7 @@
 
             <!-- Clean Minimalist Footer -->
             <div class="pt-4 text-xs text-text-muted/80">
-                <p>&copy; <span class="font-year font-bold">{{ date('Y') }}</span> Litera Perpustakaan Digital</p>
+                <p>&copy; <span class="font-year font-bold">{{ date('Y') }}</span> Puslah Perpustakaan Digital</p>
             </div>
         </div>
     </div>
@@ -200,6 +172,23 @@
                     submitBtn.textContent = 'Mendaftarkan akun...';
                     submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
                 });
+            }
+
+            const pwInput = document.getElementById('password');
+            const pwHint = document.getElementById('password-requirement-hint');
+
+            if (pwInput && pwHint) {
+                const toggleHint = () => {
+                    if (pwInput.value.trim().length > 0) {
+                        pwHint.classList.remove('hidden');
+                    } else {
+                        pwHint.classList.add('hidden');
+                    }
+                };
+
+                pwInput.addEventListener('input', toggleHint);
+                pwInput.addEventListener('focus', toggleHint);
+                toggleHint();
             }
         });
     </script>

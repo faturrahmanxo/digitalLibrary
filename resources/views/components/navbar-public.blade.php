@@ -1,8 +1,8 @@
 @php
     $currentUser = auth()->user();
-    $isJelajahiActive = request()->is('jelajahi*') || request()->routeIs('catalog.*');
     $isHomeActive = request()->routeIs('home');
-    $isAboutActive = request()->routeIs('info.*');
+    $isPhysicalActive = request()->routeIs('catalog.*') && request('collection_type') === 'physical';
+    $isEbookActive = request()->routeIs('catalog.*') && request('collection_type') === 'ebook';
 @endphp
 
 <!-- Main Navigation Bar -->
@@ -11,76 +11,33 @@
         
         <!-- Brand Lockup -->
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0 group focus-visible:outline-2 focus-visible:outline-focus rounded-xl">
-            <img src="{{ asset('images/logo-Litera.png') }}" alt="Litera" width="1326" height="529" class="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]">
+            <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-8 w-auto object-contain dark:brightness-0 dark:invert transition-transform duration-200 group-hover:scale-[1.02]">
         </a>
 
-        <!-- Desktop Navigation Links (Centered) -->
-        <nav class="hidden lg:flex items-center gap-1 text-[13px] font-semibold absolute left-1/2 -translate-x-1/2" aria-label="Navigasi Utama">
+        <!-- Desktop Navigation Links (Centered: Beranda, Buku Fisik, E-Book) -->
+        <nav class="hidden lg:flex items-center gap-1.5 text-[13px] font-semibold absolute left-1/2 -translate-x-1/2" aria-label="Navigasi Utama">
             <!-- Beranda -->
             <a
                 href="{{ route('home') }}"
-                class="px-2.5 py-1.5 rounded-xl transition-all duration-200 {{ $isHomeActive ? 'font-bold text-brand-600 dark:text-brand-400 relative after:absolute after:-bottom-1.5 after:left-3 after:right-3 after:h-0.75 after:bg-brand-600 dark:after:bg-brand-400 after:rounded-full' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}"
+                class="px-3 py-1.5 rounded-xl transition-all duration-200 {{ $isHomeActive ? 'font-bold text-brand-600 dark:text-brand-400 relative after:absolute after:-bottom-1.5 after:left-3 after:right-3 after:h-0.75 after:bg-brand-600 dark:after:bg-brand-400 after:rounded-full' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}"
             >
                 <span>Beranda</span>
             </a>
 
-            <!-- Jelajahi Menu (Unified Menu Trigger with Chevron & Active Underline) -->
-            <div class="relative" id="nav-jelajahi-container">
-                <button
-                    type="button"
-                    id="nav-jelajahi-toggle-btn"
-                    aria-expanded="false"
-                    aria-haspopup="true"
-                    aria-label="Menu Jelajahi Genre"
-                    class="group inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus {{ $isJelajahiActive ? 'font-bold text-brand-600 dark:text-brand-400 relative after:absolute after:-bottom-1.5 after:left-3 after:right-3 after:h-0.75 after:bg-brand-600 dark:after:bg-brand-400 after:rounded-full' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}"
-                >
-                    <span>Jelajahi</span>
-                    <svg id="nav-jelajahi-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-
-                <!-- Mega Dropdown Panel (Centered) -->
-                <div
-                    id="nav-jelajahi-dropdown-menu"
-                    class="hidden fixed inset-x-4 sm:inset-x-6 top-[4.25rem] w-auto rounded-b-2xl bg-surface/98 dark:bg-surface/98 backdrop-blur-xl border border-line shadow-2xl p-4 sm:p-5 z-50 animate-fade-in-up"
-                    role="menu"
-                >
-                    <div class="mx-auto flex items-center justify-center gap-6 sm:gap-8 max-w-xl py-1">
-                        <!-- Left Editorial Column -->
-                        <div class="border-r border-line pr-6 sm:pr-8">
-                            <h3 class="font-serif font-bold text-lg sm:text-xl text-ink leading-tight">
-                                Jelajahi
-                            </h3>
-                        </div>
-
-                        <!-- Right Genre Column (Hanya Novel & Keilmuan) -->
-                        <div class="flex items-center gap-4 sm:gap-6">
-                            <a
-                                href="{{ url('/jelajahi?genre=novel-fiksi') }}"
-                                class="flex min-h-10 items-center rounded-xl px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-soft hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
-                                role="menuitem"
-                            >
-                                Novel
-                            </a>
-                            <a
-                                href="{{ url('/jelajahi?genre=keilmuan-edukasi') }}"
-                                class="flex min-h-10 items-center rounded-xl px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-soft hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
-                                role="menuitem"
-                            >
-                                Keilmuan
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tentang Kami -->
+            <!-- Buku Fisik -->
             <a
-                href="{{ route('info.profil') }}"
-                class="px-2.5 py-1.5 rounded-xl transition-all duration-200 {{ $isAboutActive ? 'font-bold text-brand-600 dark:text-brand-400 relative after:absolute after:-bottom-1.5 after:left-3 after:right-3 after:h-0.75 after:bg-brand-600 dark:after:bg-brand-400 after:rounded-full' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}"
+                href="{{ route('catalog.index', ['collection_type' => 'physical']) }}"
+                class="px-3 py-1.5 rounded-xl transition-all duration-200 {{ $isPhysicalActive ? 'font-bold text-brand-600 dark:text-brand-400 relative after:absolute after:-bottom-1.5 after:left-3 after:right-3 after:h-0.75 after:bg-brand-600 dark:after:bg-brand-400 after:rounded-full' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}"
             >
-                <span>Tentang Kami</span>
+                <span>Buku Fisik</span>
+            </a>
+
+            <!-- E-Book -->
+            <a
+                href="{{ route('catalog.index', ['collection_type' => 'ebook']) }}"
+                class="px-3 py-1.5 rounded-xl transition-all duration-200 {{ $isEbookActive ? 'font-bold text-brand-600 dark:text-brand-400 relative after:absolute after:-bottom-1.5 after:left-3 after:right-3 after:h-0.75 after:bg-brand-600 dark:after:bg-brand-400 after:rounded-full' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}"
+            >
+                <span>E-Book</span>
             </a>
         </nav>
 
@@ -133,8 +90,11 @@
                                     {{ $currentUser->isAdmin() ? 'Admin' : ($currentUser->isPetugas() ? 'Petugas' : $currentUser->role_label) }}
                                 </span>
                             </div>
-                            <span class="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 dark:text-brand-400 ml-1 pl-2 border-l border-line/60">
-                                Dashboard &rarr;
+                            <span class="inline-flex items-center justify-center text-brand-600 dark:text-brand-400 ml-1 pl-2 border-l border-line/60" title="Dashboard">
+                                <span class="sr-only">Dashboard &rarr;</span>
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                                </svg>
                             </span>
                         </a>
 
@@ -203,7 +163,15 @@
                                 </svg>
                             </a>
 
-                            <!-- 2. Profil Saya -->
+                            <!-- 2. Ajukan Buku (Khusus Anggota) -->
+                            <a href="{{ route('book-submissions.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-ink hover:bg-surface-soft hover:text-brand-600 dark:hover:text-brand-400 transition-colors" role="menuitem">
+                                <span>Ajukan Buku</span>
+                                <svg class="w-3.5 h-3.5 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                </svg>
+                            </a>
+
+                            <!-- 3. Profil Saya -->
                             <a href="{{ route('profile.edit') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-ink hover:bg-surface-soft hover:text-brand-600 dark:hover:text-brand-400 transition-colors" role="menuitem">
                                 <span>Profil Saya</span>
                                 <svg class="w-3.5 h-3.5 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -267,7 +235,7 @@
                 <!-- Drawer Header -->
                 <div class="flex items-center justify-between pb-4 border-b border-line">
                     <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                        <img src="{{ asset('images/logo-Litera.png') }}" alt="Litera" width="1326" height="529" class="h-7 w-auto object-contain">
+                        <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-7 w-auto object-contain dark:brightness-0 dark:invert">
                     </a>
                     <button type="button" id="nav-mobile-close-btn" class="p-2 rounded-xl text-text-muted hover:text-ink hover:bg-surface-soft cursor-pointer text-lg leading-none" aria-label="Tutup navigasi">
                         &times;
@@ -288,7 +256,7 @@
                     </svg>
                 </form>
 
-                <!-- Navigation Links List (Vertical) -->
+                <!-- Navigation Links List (Vertical: Beranda, Buku Fisik, E-Book) -->
                 <nav class="space-y-1.5 text-sm font-semibold">
                     <!-- Beranda -->
                     <a
@@ -298,40 +266,20 @@
                         Beranda
                     </a>
 
-                    <!-- Jelajahi Accordion -->
-                    <div class="rounded-xl overflow-hidden border border-line/60 bg-surface-soft/40">
-                        <button
-                            type="button"
-                            id="mobile-jelajahi-accordion-btn"
-                            aria-expanded="{{ $isJelajahiActive ? 'true' : 'false' }}"
-                            class="w-full flex items-center justify-between px-3.5 py-2.5 text-left font-semibold text-ink hover:bg-surface-soft transition-colors cursor-pointer"
-                        >
-                            <span class="{{ $isJelajahiActive ? 'text-brand-600 dark:text-brand-400 font-bold' : '' }}">Jelajahi</span>
-                            <svg id="mobile-jelajahi-chevron" class="w-4 h-4 text-text-muted transition-transform duration-200 {{ $isJelajahiActive ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                        
-                        <!-- Collapsible Genre Items (Novel & Keilmuan) -->
-                        <div
-                            id="mobile-jelajahi-accordion-panel"
-                            aria-hidden="{{ $isJelajahiActive ? 'false' : 'true' }}"
-                            @unless ($isJelajahiActive) inert @endunless
-                            @unless ($isJelajahiActive) hidden @endunless
-                        >
-                            <div class="px-2 pb-2.5 pt-1 space-y-1 border-t border-line/40 text-sm">
-                                <a href="{{ url('/jelajahi?genre=novel-fiksi') }}" class="block px-3 py-2 rounded-lg text-text-muted hover:text-ink hover:bg-surface-soft">Novel</a>
-                                <a href="{{ url('/jelajahi?genre=keilmuan-edukasi') }}" class="block px-3 py-2 rounded-lg text-text-muted hover:text-ink hover:bg-surface-soft">Keilmuan</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tentang Kami -->
+                    <!-- Buku Fisik -->
                     <a
-                        href="{{ route('info.profil') }}"
-                        class="flex items-center px-3.5 py-2.5 rounded-xl transition-colors {{ $isAboutActive ? 'bg-brand-500/10 dark:bg-brand-400/15 text-brand-600 dark:text-brand-400 font-bold' : 'text-ink hover:bg-surface-soft' }}"
+                        href="{{ route('catalog.index', ['collection_type' => 'physical']) }}"
+                        class="flex items-center px-3.5 py-2.5 rounded-xl transition-colors {{ $isPhysicalActive ? 'bg-brand-500/10 dark:bg-brand-400/15 text-brand-600 dark:text-brand-400 font-bold' : 'text-ink hover:bg-surface-soft' }}"
                     >
-                        Tentang Kami
+                        Buku Fisik
+                    </a>
+
+                    <!-- E-Book -->
+                    <a
+                        href="{{ route('catalog.index', ['collection_type' => 'ebook']) }}"
+                        class="flex items-center px-3.5 py-2.5 rounded-xl transition-colors {{ $isEbookActive ? 'bg-brand-500/10 dark:bg-brand-400/15 text-brand-600 dark:text-brand-400 font-bold' : 'text-ink hover:bg-surface-soft' }}"
+                    >
+                        E-Book
                     </a>
                 </nav>
             </div>
@@ -370,6 +318,9 @@
                             <a href="{{ route('collection.index') }}" class="block px-3 py-2 rounded-xl text-ink hover:bg-surface-soft">
                                 Koleksi Saya
                             </a>
+                            <a href="{{ route('book-submissions.create') }}" class="block px-3 py-2 rounded-xl text-ink hover:bg-surface-soft">
+                                Ajukan Buku
+                            </a>
                         @endif
                         <a href="{{ route('profile.edit') }}" class="block px-3 py-2 rounded-xl text-ink hover:bg-surface-soft">
                             Profil Saya
@@ -387,7 +338,7 @@
                         href="{{ route('login') }}"
                         class="w-full flex items-center justify-center py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition-all"
                     >
-                        Masuk ke Litera
+                        Masuk ke Puslah
                     </a>
                 @endauth
             </div>

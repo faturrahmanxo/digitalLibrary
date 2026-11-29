@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ isset($title) ? $title . ' — ' : '' }}Litera</title>
-    <link rel="icon" type="image/png" sizes="96x96" href="{{ asset('images/favicon.png?v=2') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/favicon.png?v=2') }}">
+    <title>{{ $title ?? 'Dashboard' }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png?v=4') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico?v=4') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png?v=4') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,9 +26,23 @@
             font-family: 'Cormorant Garamond', Georgia, serif;
             letter-spacing: 0.01em;
         }
+        #dashboard-loading-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #059669, #10b981, #34d399);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+            z-index: 99999;
+            transition: width 0.3s ease, opacity 0.4s ease;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="min-h-full bg-canvas text-ink antialiased">
+    <!-- Dashboard Top Progress Loading Indicator -->
+    <div id="dashboard-loading-bar"></div>
     @php
         /** @var \App\Models\User|null $authUser */
         $authUser = auth()->user();
@@ -93,7 +108,7 @@
         <aside id="app-sidebar" aria-label="Menu Utama" class="fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-line transform -translate-x-full transition-transform duration-200 ease-in-out lg:translate-x-0 lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:h-screen lg:flex lg:flex-col lg:shrink-0">
             <div class="h-16 px-5 flex items-center justify-between border-b border-line shrink-0">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-ink font-bold text-lg tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded">
-                    <img src="{{ asset('images/logo-Litera.png') }}" alt="Litera" width="1326" height="529" class="h-8 w-auto max-w-[140px] shrink-0 object-contain">
+                    <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-8 w-auto max-w-[140px] shrink-0 object-contain dark:brightness-0 dark:invert">
                 </a>
                 <button type="button" id="close-drawer-btn" class="lg:hidden p-2 rounded-lg text-text-muted hover:text-ink hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-focus" aria-label="Tutup menu navigasi">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -141,14 +156,15 @@
                         @endif
                     </a>
 
-                    {{-- 2. Manajemen Buku (Data Buku, Kategori Buku, Rak Buku, Peminjaman Buku, Penerbit) --}}
+                    {{-- 2. Manajemen Buku (Data Buku, Kategori Buku, Rak Buku, Peminjaman Buku, Penerbit, Pengajuan Buku) --}}
                     @php
-                        $isBookManagementActive = request()->routeIs('books.*') || request()->routeIs('categories.*') || request()->routeIs('shelves.*') || request()->routeIs('borrowings.*') || request()->routeIs('publishers.*') || request()->is('shelves*') || request()->is('publishers*');
+                        $isBookManagementActive = request()->routeIs('books.*') || request()->routeIs('categories.*') || request()->routeIs('shelves.*') || request()->routeIs('borrowings.*') || request()->routeIs('publishers.*') || request()->routeIs('book-submissions.*') || request()->is('shelves*') || request()->is('publishers*');
                         $isBooksActive = request()->routeIs('books.*') && !request()->routeIs('books.read');
                         $isCategoriesActive = request()->routeIs('categories.*');
                         $isShelvesActive = request()->routeIs('shelves.*') || request()->is('shelves*');
                         $isBorrowingsActive = request()->routeIs('borrowings.*');
                         $isPublishersActive = request()->routeIs('publishers.*') || request()->is('publishers*');
+                        $isSubmissionsActive = request()->routeIs('book-submissions.*');
                     @endphp
                     <details id="sidebar-book-management" class="group/book-mgr" @if ($isBookManagementActive) open @endif>
                         <summary id="sidebar-book-management-summary" class="list-none group cursor-pointer flex items-center justify-between px-3.5 py-2.5 rounded-control text-sm font-medium transition-all duration-200 ease-out hover:translate-x-1 hover:bg-surface-soft hover:text-ink {{ $isBookManagementActive ? 'bg-sidebar-active/70 text-ink font-semibold' : 'text-text-muted' }}">
@@ -197,6 +213,14 @@
                                        class="flex items-center justify-between px-3 py-2 rounded-control text-xs font-medium transition-colors {{ $isPublishersActive ? 'bg-sidebar-active text-ink font-semibold shadow-xs' : 'text-text-muted hover:bg-surface-soft hover:text-ink' }}">
                                         <span>Penerbit</span>
                                         @if($isPublishersActive)
+                                            <svg class="w-2 h-2 fill-current text-brand-600 dark:text-brand-400 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                                        @endif
+                                    </a>
+
+                                    <a href="{{ route('book-submissions.admin-index') }}"
+                                       class="flex items-center justify-between px-3 py-2 rounded-control text-xs font-medium transition-colors {{ $isSubmissionsActive ? 'bg-sidebar-active text-ink font-semibold shadow-xs' : 'text-text-muted hover:bg-surface-soft hover:text-ink' }}">
+                                        <span>Pengajuan Buku</span>
+                                        @if($isSubmissionsActive)
                                             <svg class="w-2 h-2 fill-current text-brand-600 dark:text-brand-400 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                                         @endif
                                     </a>
@@ -350,7 +374,7 @@
 
                 <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
                     <!-- Link to Campus Landing Portal (Kembali ke Beranda via Navbar) -->
-                    <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-brand-200 dark:border-brand-500/30 bg-brand-50/80 dark:bg-brand-900/30 backdrop-blur-sm text-xs font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-brand-800/40 transition-colors font-sans shadow-2xs" title="Kembali ke Beranda Kampus">
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-brand-200 dark:border-brand-500/30 bg-brand-50/80 dark:bg-brand-900/30 backdrop-blur-sm text-xs font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-brand-800/40 transition-colors font-sans shadow-2xs" title="Kembali ke Beranda Puslah">
                         <span>Beranda</span>
                     </a>
 
@@ -392,21 +416,14 @@
                     </div>
                 @endif
 
-                <!-- Validation / Archive / Domain Error Summary -->
-                @if ($errors->any())
-                    <div role="alert" tabindex="-1" id="validation-error-summary" class="mb-6 rounded-card border border-danger-fg/25 bg-danger-bg p-4 text-danger-fg animate-fade-in-up shadow-xs">
+                <!-- Flash Error Notice (Non-field operations, e.g. unauthorized, server error) -->
+                @if (session('error'))
+                    <div role="alert" class="mb-6 rounded-card border border-danger-fg/20 bg-danger-bg p-4 text-danger-fg flex items-start justify-between gap-3 animate-fade-in-up shadow-xs">
                         <div class="flex items-start gap-3">
                             <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                             </svg>
-                            <div class="flex-1">
-                                <h2 class="text-sm font-semibold">Periksa kembali data yang ditandai:</h2>
-                                <ul class="mt-1.5 list-disc list-inside text-sm space-y-1">
-                                    @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
+                            <p class="text-sm font-medium">{{ session('error') }}</p>
                         </div>
                     </div>
                 @endif
@@ -539,13 +556,61 @@
                 }
             });
 
-            // Auto-focus validation summary if present
-            const errorSummary = document.getElementById('validation-error-summary');
-            if (errorSummary) {
-                errorSummary.focus();
+            // Auto-focus first invalid field if present
+            const firstInvalidInput = document.querySelector('.border-danger-fg, .border-rose-500, [aria-invalid="true"]');
+            if (firstInvalidInput && typeof firstInvalidInput.focus === 'function') {
+                firstInvalidInput.focus();
+            }
+
+            // Dashboard Top Loading Bar Animation (Prolonged smooth progress)
+            const loaderBar = document.getElementById('dashboard-loading-bar');
+            if (loaderBar) {
+                loaderBar.style.opacity = '1';
+                loaderBar.style.width = '35%';
+                setTimeout(() => {
+                    loaderBar.style.width = '75%';
+                }, 400);
+                setTimeout(() => {
+                    loaderBar.style.width = '100%';
+                }, 1000);
+                setTimeout(() => {
+                    loaderBar.style.opacity = '0';
+                    setTimeout(() => {
+                        loaderBar.style.width = '0%';
+                    }, 500);
+                }, 1600);
+
+                document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"]):not([href^="javascript:"])').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        if (this.getAttribute('download')) return;
+                        loaderBar.style.opacity = '1';
+                        loaderBar.style.width = '35%';
+                        setTimeout(() => {
+                            if (loaderBar.style.opacity === '1') loaderBar.style.width = '75%';
+                        }, 300);
+                        setTimeout(() => {
+                            if (loaderBar.style.opacity === '1') loaderBar.style.width = '90%';
+                        }, 800);
+                    });
+                });
+
+                document.querySelectorAll('form').forEach(form => {
+                    form.addEventListener('submit', function() {
+                        loaderBar.style.opacity = '1';
+                        loaderBar.style.width = '45%';
+                        setTimeout(() => {
+                            if (loaderBar.style.opacity === '1') loaderBar.style.width = '80%';
+                        }, 300);
+                        setTimeout(() => {
+                            if (loaderBar.style.opacity === '1') loaderBar.style.width = '92%';
+                        }, 800);
+                    });
+                });
             }
         });
     </script>
+    <x-cover-preview-modal />
     @stack('scripts')
 </body>
 </html>

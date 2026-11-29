@@ -79,6 +79,10 @@ class UpdateBookRequest extends FormRequest
             }
         }
 
+        if (! $this->exists('publication_year') && $book?->publication_year) {
+            $normalized['publication_year'] = $book->publication_year;
+        }
+
         $this->merge($normalized);
     }
 
@@ -99,7 +103,7 @@ class UpdateBookRequest extends FormRequest
             'isbn' => ['nullable', 'string', 'max:50', new ValidIsbn],
             'publisher' => ['nullable', 'string', 'max:255'],
             'publisher_id' => ['nullable', 'integer', Rule::exists('publishers', 'id')],
-            'publication_year' => ['nullable', 'integer', 'min:1000', 'max:2100'],
+            'publication_year' => ['required', 'integer', 'min:1000', 'max:2100'],
             'series_id' => ['nullable', 'integer', Rule::exists('books', 'id')],
             'series_title' => ['nullable', 'string', 'max:255'],
             'volume_label' => ['nullable', 'string', 'max:100'],
@@ -155,6 +159,7 @@ class UpdateBookRequest extends FormRequest
             'read_url.prohibited' => 'Buku fisik tidak boleh memiliki URL baca online.',
             'download_url.prohibited' => 'Buku fisik tidak boleh memiliki URL unduhan.',
             'digital_file.prohibited' => 'Buku fisik tidak boleh mengunggah file digital.',
+            'publication_year.required' => 'Tahun terbit wajib diisi.',
             'publication_year.integer' => 'Tahun terbit harus berupa angka tahun yang valid.',
             'publication_year.min' => 'Tahun terbit tidak valid.',
             'publication_year.max' => 'Tahun terbit tidak valid.',

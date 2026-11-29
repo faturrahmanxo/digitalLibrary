@@ -276,7 +276,7 @@ class AnalyticsDashboardTest extends TestCase
         $response = $this->actingAs($staff)->get(route('dashboard'));
 
         $response->assertOk();
-        $response->assertSee('Dashboard Petugas — Operasional Sirkulasi');
+        $response->assertSee('Dashboard Petugas');
         $response->assertSee('1 Pengembalian Hari Ini');
         $response->assertSee('Pengajuan Pending');
         $response->assertSee('Catat Peminjaman');

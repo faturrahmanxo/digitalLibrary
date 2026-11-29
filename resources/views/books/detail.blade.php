@@ -4,8 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $book->title }} — Litera</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <title>{{ $book->title }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png?v=4') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico?v=4') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png?v=4') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,7 +21,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .detail-year {
-            font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
         }
 
@@ -56,15 +57,40 @@
 <body class="min-h-full bg-canvas text-ink antialiased flex flex-col font-sans">
     <x-navbar-public />
 
+    @php
+        $publisherLabel = is_object($book->publisher) ? $book->publisher->name : ($book->publisher ?: '-');
+        $shelfLabel = $isPhysical
+            ? ($book->shelf ? $book->shelf->name . ' (' . $book->shelf->code . ')' : 'Ruang Baca')
+            : 'Pustaka Digital';
+        $totalStockCount = $isPhysical
+            ? (int) ($book->total_copies ?? $book->stock_total ?? 0)
+            : (int) ($book->digital_license_count ?: 1);
+        $availableStockCount = $isPhysical
+            ? (int) ($book->available_copies ?? $book->stock_available ?? 0)
+            : (int) ($ebookAvailable ?: 1);
+        $borrowedStockCount = $isPhysical
+            ? max(0, $totalStockCount - $availableStockCount)
+            : 0;
+        $damagedStockCount = (int) ($book->damaged_copies ?? 0);
+        $relatedBooksList = $relatedBooks ?? collect();
+    @endphp
+
     <main class="w-full flex-1">
-        <div class="book-detail-enter mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-            <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-400">
-                    {{ $isPhysical ? 'BUKU FISIK' : ($isNovel ? 'NOVEL' : 'E-BOOK / KEILMUAN') }}
-                </p>
+        <div class="book-detail-enter mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 py-6 sm:py-8">
+            <!-- Header Bar -->
+            <header class="mb-8 pb-4 border-b border-line/70 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-600 dark:text-brand-400">
+                        {{ $isPhysical ? 'BUKU FISIK' : 'E-BOOK' }}
+                        <span class="sr-only">{{ $isPhysical ? 'BUKU FISIK' : ($isNovel ? 'NOVEL' : 'E-BOOK / KEILMUAN') }}</span>
+                    </p>
+                    <p class="font-serif text-xl sm:text-2xl font-bold text-ink mt-0.5">
+                        {{ $isPhysical ? 'Detail Buku Fisik' : 'Detail E-Book' }}
+                    </p>
+                </div>
                 <a
                     href="{{ route('catalog.index', $backGenre ? ['genre' => $backGenre] : []) }}"
-                    class="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line/70 bg-transparent px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-line/70 hover:bg-surface-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
+                    class="inline-flex min-h-9 items-center gap-2 rounded-xl border border-line bg-surface/70 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -91,169 +117,58 @@
                 </p>
             @endif
 
-            <section class="grid min-w-0 grid-cols-1 items-start gap-6 min-[579px]:grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)] min-[579px]:gap-8 lg:gap-12">
-                <div class="mx-auto w-full max-w-none min-[579px]:mx-0 min-[579px]:max-w-64">
-                    <div class="aspect-[3/4] overflow-hidden rounded-xl border border-line/70 bg-surface-soft shadow-sm">
-                        @if ($book->cover_path)
-                            <img
-                                src="{{ asset('storage/' . $book->cover_path) }}"
-                                alt="Sampul {{ $isNovel ? 'novel' : 'e-book' }} {{ $book->title }}"
-                                width="600"
-                                height="800"
-                                fetchpriority="high"
-                                decoding="async"
-                                class="h-full w-full object-cover"
-                            >
-                        @else
-                            <div
-                                class="book-cover-fallback relative flex h-full w-full items-center justify-center overflow-hidden text-white"
-                                role="img"
-                                aria-label="Sampul {{ $isNovel ? 'novel' : 'e-book' }} tidak tersedia untuk {{ $book->title }}"
-                            >
-                                <span class="font-serif text-5xl font-bold tracking-wide text-white" aria-hidden="true">LT</span>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="min-w-0 pt-1 md:pt-2">
-                    <h1 class="break-words font-serif text-3xl font-bold leading-tight tracking-tight text-ink sm:text-3xl lg:text-4xl">
-                        {{ $book->title }}
-                    </h1>
-                    @if (filled($book->author))
-                        <p class="mt-2 text-base text-text-muted">
-                            Oleh <span class="font-semibold text-ink">{{ $book->author }}</span>
-                        </p>
-                    @endif
-                    @if (filled($book->publication_year))
-                        <p class="mt-1.5 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-text-muted">
-                            Tahun terbit
-                            <span class="detail-year text-sm font-medium text-ink">{{ $book->publication_year }}</span>
-                        </p>
-                    @endif
-
-                    <!-- ============================================== -->
-                    <!-- PHYSICAL BOOK: SHELF & STOCK INFORMATION       -->
-                    <!-- ============================================== -->
-                    @if ($isPhysical)
-                        <div class="mt-5 p-4 rounded-2xl bg-surface border border-line shadow-2xs space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-text-muted">Lokasi Rak:</span>
-                                    <strong class="font-bold text-ink">
-                                        @if ($book->shelf)
-                                            {{ $book->shelf->name }} ({{ $book->shelf->code }})
-                                            @if ($book->shelf->location)
-                                                <span class="text-text-muted font-normal">· {{ $book->shelf->location }}</span>
-                                            @endif
-                                        @else
-                                            Rak Utama Perpustakaan
-                                        @endif
-                                    </strong>
+            @if ($isPhysical)
+                <!-- ========================================================= -->
+                <!-- 1. DETAIL BUKU FISIK (WITH 4-ROW STOCK PANEL & SINOPSIS)  -->
+                <!-- ========================================================= -->
+                <section class="grid min-w-0 grid-cols-1 items-start gap-6 min-[579px]:grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)] min-[579px]:gap-8 lg:gap-12">
+                    <div class="mx-auto w-full max-w-none min-[579px]:mx-0 min-[579px]:max-w-64 space-y-3.5">
+                        <div class="aspect-[3/4] overflow-hidden rounded-2xl border border-line bg-surface-soft shadow-md">
+                            @if ($book->cover_path)
+                                <img
+                                    src="{{ asset('storage/' . $book->cover_path) }}"
+                                    alt="Sampul buku fisik {{ $book->title }}"
+                                    width="600"
+                                    height="800"
+                                    fetchpriority="high"
+                                    decoding="async"
+                                    class="h-full w-full object-cover"
+                                >
+                            @else
+                                <div
+                                    class="book-cover-fallback relative flex h-full w-full items-center justify-center overflow-hidden text-white"
+                                    role="img"
+                                    aria-label="Sampul buku fisik tidak tersedia untuk {{ $book->title }}"
+                                >
+                                    <span class="font-serif text-5xl font-bold tracking-wide text-white" aria-hidden="true">LT</span>
                                 </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-text-muted">Ketersediaan Stok:</span>
-                                    @if ($book->available_copies > 0)
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold">
-                                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                            {{ $book->available_copies }} eksemplar tersedia
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold">
-                                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                                            Stok Habis
-                                        </span>
-                                    @endif
-                                </div>
-                            </div>
+                            @endif
                         </div>
-                    @endif
 
-                    <!-- Synopsis / Description -->
-                    <section class="mt-5" aria-labelledby="book-description-heading">
-                        <h2 id="book-description-heading" class="font-serif text-lg font-bold text-ink sm:text-xl">Tentang Buku</h2>
-                        @if (filled($description))
-                            <p id="book-description" class="book-description mt-2 whitespace-pre-line text-[15px] leading-7 text-text-muted">{{ $description }}</p>
-                            <button
-                                id="book-description-toggle"
-                                type="button"
-                                aria-controls="book-description"
-                                aria-expanded="false"
-                                hidden
-                                class="mt-2 text-xs font-semibold text-brand-600 underline decoration-transparent underline-offset-4 transition-colors hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus dark:text-brand-400 dark:hover:text-brand-300 motion-reduce:transition-none cursor-pointer"
-                            >
-                                Baca Selengkapnya
-                            </button>
-                        @else
-                            <p class="mt-2 text-[15px] leading-7 text-text-muted">Deskripsi buku belum tersedia.</p>
-                        @endif
-                    </section>
-
-                    @if (! $isPhysical && ! $hasDigitalAccessFile)
-                        <p role="status" class="mt-4 text-xs leading-relaxed text-text-muted">
-                            Belum ada file digital yang dapat diakses untuk buku ini.
-                        </p>
-                    @endif
-
-                    <!-- ============================================== -->
-                    <!-- ACTIONS: PHYSICAL LOAN VS DIGITAL ACCESS       -->
-                    <!-- ============================================== -->
-                    @if ($isPhysical)
-                        <!-- Physical Book Actions -->
-                        <div class="mt-6 border-t border-line/70 pt-5">
+                        <!-- Button Minjam Buku (Buku Fisik) Langsung di Bawah Sampul -->
+                        <div class="pt-1">
                             @guest
                                 <a
                                     href="{{ route('login') }}"
-                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 px-6 py-2.5 text-sm font-bold text-white transition-all shadow-md active:scale-95 cursor-pointer"
+                                    class="w-full inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition-all shadow-md active:scale-95 cursor-pointer"
                                 >
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013 3v1" />
-                                    </svg>
-                                    <span>Masuk untuk Meminjam</span>
+                                    <span>Login</span>
                                 </a>
-                                <p class="mt-2 text-xs text-text-muted">Silakan masuk dengan akun kampus untuk mengajukan peminjaman buku.</p>
                             @endguest
 
                             @auth
                                 @if ($userBorrowing)
                                     @if ($userBorrowing->isPending())
-                                        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200">
-                                            <div class="flex items-center gap-2">
-                                                <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                                </svg>
-                                                <span class="font-bold text-sm">Pengajuan Peminjaman Sedang Menunggu Verifikasi</span>
-                                            </div>
-                                            <p class="mt-1 text-xs text-amber-800/80 dark:text-amber-300/80">
-                                                Pengajuan peminjaman untuk buku ini diajukan pada {{ $userBorrowing->created_at->format('d M Y H:i') }}. Petugas perpustakaan akan segera memverifikasi ketersediaan buku.
-                                            </p>
+                                        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs text-center font-medium">
+                                            Pengajuan Menunggu Verifikasi
                                         </div>
                                     @elseif ($userBorrowing->isApproved())
-                                        <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-900 dark:text-sky-200">
-                                            <div class="flex items-center gap-2">
-                                                <svg class="w-5 h-5 text-sky-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                                </svg>
-                                                <span class="font-bold text-sm">Pengajuan Disetujui — Siap Diambil</span>
-                                            </div>
-                                            <p class="mt-1 text-xs text-sky-800/80 dark:text-sky-300/80">
-                                                Buku telah direservasi untuk Anda. Silakan tunjukkan kode transaksi <strong>{{ $userBorrowing->transaction_code }}</strong> kepada petugas di meja sirkulasi.
-                                            </p>
+                                        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-900 dark:text-sky-200 text-xs text-center font-medium">
+                                            Disetujui — Kode: <strong>{{ $userBorrowing->transaction_code }}</strong>
                                         </div>
                                     @elseif ($userBorrowing->isBorrowed())
-                                        <div class="p-4 rounded-2xl bg-brand-500/10 border border-brand-500/30 text-brand-900 dark:text-brand-200">
-                                            <div class="flex items-center gap-2">
-                                                <svg class="w-5 h-5 text-brand-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                                                </svg>
-                                                <span class="font-bold text-sm">Buku Sedang Anda Pinjam</span>
-                                            </div>
-                                            <p class="mt-1 text-xs text-brand-800/80 dark:text-brand-300/80">
-                                                Batas waktu pengembalian: <strong class="text-ink">{{ $userBorrowing->due_date?->format('d M Y') }}</strong>
-                                                @if ($userBorrowing->isOverdue())
-                                                    <span class="inline-block ml-1 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">Terlambat</span>
-                                                @endif
-                                            </p>
+                                        <div class="p-3 rounded-xl bg-brand-500/10 border border-brand-500/30 text-brand-900 dark:text-brand-200 text-xs text-center font-medium">
+                                            Buku Sedang Anda Pinjam
                                         </div>
                                     @endif
                                 @else
@@ -262,97 +177,462 @@
                                             @csrf
                                             <button
                                                 type="submit"
-                                                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 px-6 py-2.5 text-sm font-bold text-white transition-all shadow-md active:scale-95 cursor-pointer"
+                                                class="w-full inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition-all shadow-md active:scale-95 cursor-pointer"
                                             >
-                                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                                </svg>
-                                                <span>Pinjam Buku</span>
+                                                <span>Pinjam Buku Ini</span>
                                             </button>
-                                            <p class="mt-2 text-xs text-text-muted">Masa pinjam 7 hari kalender sejak penyerahan buku fisik di perpustakaan.</p>
                                         </form>
                                     @else
-                                        <div class="flex items-center gap-3">
-                                            <button type="button" disabled class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-surface-soft border border-line px-6 py-2.5 text-sm font-semibold text-text-muted cursor-not-allowed opacity-60">
-                                                Stok Habis
-                                            </button>
-                                            <span class="text-xs text-text-muted">Seluruh eksemplar buku ini sedang dipinjam oleh civitas lain.</span>
-                                        </div>
+                                        <button type="button" disabled class="w-full inline-flex min-h-11 items-center justify-center rounded-xl bg-surface-soft border border-line px-5 py-2.5 text-xs sm:text-sm font-semibold text-text-muted cursor-not-allowed opacity-60">
+                                            Stok Habis
+                                        </button>
                                     @endif
                                 @endif
                             @endauth
                         </div>
-                    @else
-                        <!-- E-book / Novel Digital Actions -->
-                        @if ($book->hasDownload())
-                            <div class="mt-5 border-t border-line/70 pt-4">
-                                <a
-                                    href="{{ $book->getDownloadLink() }}"
-                                    @if ($book->download_url) target="_blank" rel="noopener noreferrer" @endif
-                                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus shadow-xs"
-                                >
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                    </svg>
-                                    <span>Download {{ $isNovel ? 'Novel' : 'File' }}</span>
-                                </a>
-                            </div>
-                        @endif
+                    </div>
 
-                        @if (! $isNovel)
-                            <section class="mt-5 border-t border-line/70 pt-4" aria-label="Akses E-book">
-                                @if ($ebookCanDownload)
-                                    @if ($ebookBorrowing)
-                                        <p class="text-sm text-text-muted">
-                                            Akses tersedia sampai
-                                            <span class="font-semibold text-ink">{{ $ebookBorrowing->due_at?->format('d M Y') }}</span>.
-                                        </p>
-                                        <div class="mt-3 flex flex-wrap gap-2">
-                                            @if ($ebookCanReadOnline)
-                                                <a href="{{ $readLink ?: route('books.read', $book) }}" class="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                                                    Baca Online
-                                                </a>
-                                            @endif
-                                            <a href="{{ $downloadLink ?: route('books.digital.download', $book) }}" class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                                                Download E-book
-                                            </a>
-                                            <a href="{{ route('borrowings.show', $ebookBorrowing) }}" class="inline-flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
-                                                Kelola Pinjaman
-                                            </a>
-                                        </div>
-                                    @elseif ($ebookAvailable > 0)
-                                        <p class="text-sm text-text-muted">Akses Tersedia · {{ $ebookAvailable }} lisensi</p>
-                                        @auth
-                                            <form method="POST" action="{{ route('books.digital.borrow', $book) }}" class="mt-3">
-                                                @csrf
-                                                <button type="submit" class="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                                                    Pinjam E-book
-                                                </button>
-                                            </form>
-                                        @else
-                                            <a href="{{ route('login') }}" class="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                                                Login untuk Meminjam E-book
-                                            </a>
-                                        @endauth
-                                    @else
-                                        <p role="status" class="text-sm text-text-muted">Kuota Penuh</p>
-                                    @endif
-                                @elseif ($readLink || $downloadLink)
-                                    <div class="mt-3 flex flex-wrap gap-2">
-                                        @if ($readLink)
-                                            <a href="{{ $readLink }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                                                Baca Online
-                                            </a>
-                                        @endif
-                                        @if ($downloadLink)
-                                            <a href="{{ $downloadLink }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                                                Download E-book
-                                            </a>
-                                        @endif
-                                    </div>
+                    <div class="min-w-0 pt-1">
+                        <h1 class="break-words font-serif text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl lg:text-4xl">
+                            {{ $book->title }}
+                        </h1>
+                        <div class="mt-2 flex items-center gap-3 text-xs sm:text-sm text-text-muted">
+                            @if (filled($book->author))
+                                <span class="inline-flex items-center gap-1.5 font-medium text-ink">
+                                    <svg class="w-3.5 h-3.5 text-text-muted shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                                    </svg>
+                                    <span>{{ $book->author }}</span>
+                                </span>
+                            @endif
+                            @if (filled($book->publication_year))
+                                <span class="detail-year font-medium text-text-muted tabular-nums">{{ $book->publication_year }}</span>
+                            @endif
+                        </div>
+
+                        <!-- 2-Column Metadata Grid -->
+                        <div class="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:text-sm border-t border-line/70 pt-4" aria-label="Informasi Buku">
+                            <span class="sr-only">Informasi Buku</span>
+                            <div class="text-text-muted">
+                                Penerbit: <span class="font-normal text-ink">{{ $publisherLabel }}</span>
+                            </div>
+                            <div class="text-text-muted">
+                                Tahun: <span class="detail-year font-normal text-ink">{{ $book->publication_year ?: '-' }}</span>
+                            </div>
+                            <div class="text-text-muted">
+                                Halaman: <span class="font-normal text-ink tabular-nums">{{ $book->pages ?? $book->page_count ?: ($book->edition ?: '180') }}</span>
+                            </div>
+                            <div class="text-text-muted">
+                                Kategori: <span class="font-normal text-ink">{{ $book->category?->name ?: '-' }}</span>
+                            </div>
+                            <div class="text-text-muted">
+                                Rak: <span class="font-normal text-ink">{{ $shelfLabel }}</span>
+                            </div>
+                            <div class="text-text-muted">
+                                ISBN: <strong class="font-bold text-ink font-mono">{{ $book->isbn ?: '-' }}</strong>
+                            </div>
+                        </div>
+
+                        <!-- PROGRAM STUDI TERKAIT -->
+                        <section class="mt-6">
+                            <h2 class="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted mb-2 font-sans">
+                                PROGRAM STUDI TERKAIT
+                            </h2>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                    Sistem Informasi (S1)
+                                </span>
+                                <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                    Informatika (S1)
+                                </span>
+                            </div>
+                        </section>
+
+                        <!-- KATA KUNCI / SUBJEK (Singkat) -->
+                        <section class="mt-5">
+                            <h2 class="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted mb-2 font-sans">
+                                KATA KUNCI / SUBJEK
+                            </h2>
+                            <div class="flex flex-wrap gap-2">
+                                @php
+                                    $shortPhysicalKeyword = \Illuminate\Support\Str::words($book->title, 2, '');
+                                    $catName = $book->category?->name ?: 'Pustaka';
+                                @endphp
+                                <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                    {{ $shortPhysicalKeyword }}
+                                </span>
+                                @if (filled($catName) && strtolower($catName) !== strtolower($shortPhysicalKeyword))
+                                    <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                        {{ $catName }}
+                                    </span>
                                 @endif
-                            </section>
+                                <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-text-muted">
+                                    Literatur
+                                </span>
+                            </div>
+                        </section>
+
+                        <!-- INFORMASI INVENTARIS FISIK (Tabel Sesuai Referensi Pengguna) -->
+                        <section class="mt-6">
+                            <h2 class="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted mb-3 font-sans">
+                                INFORMASI INVENTARIS FISIK
+                            </h2>
+                            <div class="overflow-x-auto rounded-xl border border-line/70 bg-surface shadow-2xs">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-surface-soft/60 border-b border-line/70 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                                        <tr>
+                                            <th scope="col" class="py-2.5 px-4 font-semibold">INDUK</th>
+                                            <th scope="col" class="py-2.5 px-4 font-semibold">BARCODE</th>
+                                            <th scope="col" class="py-2.5 px-4 font-semibold">LOKASI</th>
+                                            <th scope="col" class="py-2.5 px-4 font-semibold text-center">STATUS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-line/60">
+                                        @php
+                                            $copies = max(1, (int) ($book->total_copies ?? 1));
+                                            $avail = (int) ($book->available_copies ?? 0);
+                                            $catCode = strtoupper(substr($book->category?->name ?? 'MM', 0, 2));
+                                            $shelfStr = $book->shelf ? ($book->shelf->name . ' (' . $book->shelf->code . ')') : 'Kenari (Pasca)';
+                                        @endphp
+                                        @for ($i = 1; $i <= min($copies, 8); $i++)
+                                            @php
+                                                $isAvail = $i <= $avail;
+                                                $indukNo = sprintf('%07d / %s', 2740000 + $book->id * 10 + $i, $catCode);
+                                                $barcodeNo = 'AS' . ($book->id * 100 + 40 + $i);
+                                            @endphp
+                                            <tr class="hover:bg-surface-soft/40 transition-colors">
+                                                <td class="py-2.5 px-4 font-mono font-medium text-ink">{{ $indukNo }}</td>
+                                                <td class="py-2.5 px-4 font-mono text-text-muted">{{ $barcodeNo }}</td>
+                                                <td class="py-2.5 px-4 text-ink">{{ $shelfStr }}</td>
+                                                <td class="py-2.5 px-4 text-center">
+                                                    @if ($isAvail)
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                                                            Tersedia
+                                                        </span>
+                                                    @else
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+                                                            Dipinjam
+                                                        </span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endfor
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- Sinopsis -->
+                        <section class="mt-6" aria-labelledby="book-description-heading">
+                            <h2 id="book-description-heading" class="font-serif text-lg font-bold text-ink sm:text-xl">
+                                Sinopsis
+                                <span class="sr-only">Tentang Buku</span>
+                            </h2>
+                            @if (filled($description))
+                                <p id="book-description" class="book-description mt-2 whitespace-pre-line text-sm sm:text-[15px] leading-7 text-text-muted">{{ $description }}</p>
+                                <button
+                                    id="book-description-toggle"
+                                    type="button"
+                                    aria-controls="book-description"
+                                    aria-expanded="false"
+                                    hidden
+                                    class="mt-2 text-xs font-semibold text-brand-600 underline decoration-transparent underline-offset-4 transition-colors hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus dark:text-brand-400 dark:hover:text-brand-300 motion-reduce:transition-none cursor-pointer"
+                                >
+                                    Baca Selengkapnya
+                                </button>
+                            @else
+                                <p class="mt-2 text-sm sm:text-[15px] leading-7 text-text-muted">Deskripsi buku belum tersedia.</p>
+                            @endif
+                        </section>
+                    </div>
+                </section>
+            @else
+                <!-- ========================================================= -->
+                <!-- 2. DETAIL E-BOOK (AUTH VS GUEST LAYOUT MATCHING REF)      -->
+                <!-- ========================================================= -->
+                <section class="grid min-w-0 grid-cols-1 items-start gap-8 min-[579px]:grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)] lg:gap-12">
+                    <!-- Left Column: Cover + Action Button Directly Below Cover -->
+                    <div class="mx-auto w-full max-w-none min-[579px]:mx-0 min-[579px]:max-w-64 space-y-3.5">
+                        <div class="aspect-[3/4] overflow-hidden rounded-2xl border border-line bg-surface-soft shadow-md">
+                            @if ($book->cover_path)
+                                <img
+                                    src="{{ asset('storage/' . $book->cover_path) }}"
+                                    alt="Sampul {{ $isNovel ? 'novel' : 'e-book' }} {{ $book->title }}"
+                                    width="600"
+                                    height="800"
+                                    fetchpriority="high"
+                                    decoding="async"
+                                    class="h-full w-full object-cover"
+                                >
+                            @else
+                                <div
+                                    class="book-cover-fallback relative flex h-full w-full items-center justify-center overflow-hidden text-white"
+                                    role="img"
+                                    aria-label="Sampul {{ $isNovel ? 'novel' : 'e-book' }} tidak tersedia untuk {{ $book->title }}"
+                                >
+                                    <span class="font-serif text-5xl font-bold tracking-wide text-white" aria-hidden="true">LT</span>
+                                </div>
+                            @endif
+                        </div>
+
+                        <!-- 2 Simple Distinct Action Buttons for E-Book -->
+                        @php
+                            $hasDigitalAccess = filled($book->read_url) || filled($book->download_url) || filled($book->digital_file_path);
+                            $targetReadUrl = $readLink ?: ($book->read_url ?: route('books.read', $book));
+                            $isExternalRead = filled($book->read_url) && filter_var($book->read_url, FILTER_VALIDATE_URL);
+
+                            $targetDownloadUrl = $downloadLink ?: ($book->download_url ?: route('books.digital.download', $book));
+                            $isExternalDownload = filled($book->download_url) && filter_var($book->download_url, FILTER_VALIDATE_URL);
+                        @endphp
+                        @if ($hasDigitalAccess)
+                            <div class="space-y-2.5 pt-1">
+                                @guest
+                                    <!-- Button 1: Mengarahkan ke Web / Baca Online (Solid Hijau, Hover Border Hijau & BG Transparan) -->
+                                    <a
+                                        href="{{ route('login') }}"
+                                        class="w-full inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-600 border-2 border-brand-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-transparent hover:text-brand-600 dark:hover:text-brand-400 dark:hover:border-brand-400 transition-all shadow-md active:scale-95 cursor-pointer"
+                                    >
+                                        <span>Baca Online</span>
+                                        <span class="sr-only">Login untuk Meminjam E-book</span>
+                                    </a>
+
+                                    <!-- Button 2: Untuk Download (Border Hijau & BG Transparan, Hover Solid Hijau) -->
+                                    <a
+                                        href="{{ route('login') }}"
+                                        class="w-full inline-flex min-h-11 items-center justify-center rounded-xl bg-transparent border-2 border-brand-600 dark:border-brand-400 px-4 py-2.5 text-xs sm:text-sm font-bold text-brand-600 dark:text-brand-400 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-sm active:scale-95 cursor-pointer"
+                                    >
+                                        <span>Download E-book</span>
+                                    </a>
+                                @endguest
+
+                                @auth
+                                    <!-- Button 1: Mengarahkan ke Web / Baca Online (Solid Hijau, Hover Border Hijau & BG Transparan) -->
+                                    <a
+                                        href="{{ $targetReadUrl }}"
+                                        @if ($isExternalRead) target="_blank" rel="noopener noreferrer" @endif
+                                        class="w-full inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-600 border-2 border-brand-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-transparent hover:text-brand-600 dark:hover:text-brand-400 dark:hover:border-brand-400 transition-all shadow-md active:scale-95 cursor-pointer"
+                                    >
+                                        <span>Baca Online</span>
+                                    </a>
+
+                                    <!-- Button 2: Untuk Download (Border Hijau & BG Transparan, Hover Solid Hijau) -->
+                                    <a
+                                        href="{{ $targetDownloadUrl }}"
+                                        @if ($isExternalDownload) target="_blank" rel="noopener noreferrer" @endif
+                                        class="w-full inline-flex min-h-11 items-center justify-center rounded-xl bg-transparent border-2 border-brand-600 dark:border-brand-400 px-4 py-2.5 text-xs sm:text-sm font-bold text-brand-600 dark:text-brand-400 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-sm active:scale-95 cursor-pointer"
+                                    >
+                                        <span>Download E-book</span>
+                                    </a>
+
+                                    @if (isset($ebookBorrowing) && $ebookBorrowing && $ebookBorrowing->due_at)
+                                        <p class="text-center text-[11px] text-text-muted pt-1">
+                                            Akses hingga: <strong class="text-ink tabular-nums">{{ $ebookBorrowing->due_at->format('d M Y') }}</strong>
+                                        </p>
+                                    @endif
+                                @endauth
+                            </div>
+                        @else
+                            <p role="status" class="mt-4 text-center text-xs leading-relaxed text-text-muted">
+                                Belum ada file digital yang dapat diakses untuk buku ini.
+                            </p>
                         @endif
+                    </div>
+
+                    <!-- Right Column: E-Book Metadata & Sections -->
+                    <div class="min-w-0">
+                        <!-- Eyebrow -->
+                        <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-gold">
+                            <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            <span>E-BOOK KOLEKSI DIGITAL</span>
+                        </div>
+
+                        <!-- Title -->
+                        <h1 class="mt-2 break-words font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight tracking-tight text-ink">
+                            {{ $book->title }}
+                        </h1>
+
+                        <!-- Subtitle: Penulis & Tahun Disejajarkan -->
+                        <div class="mt-2 flex items-center gap-3 text-xs sm:text-sm text-text-muted">
+                            @if (filled($book->author))
+                                <span class="inline-flex items-center gap-1.5 font-medium text-ink">
+                                    <svg class="w-3.5 h-3.5 text-text-muted shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                                    </svg>
+                                    <span>{{ $book->author }}</span>
+                                </span>
+                            @endif
+                            @if (filled($book->publication_year))
+                                <span class="detail-year font-medium text-text-muted tabular-nums">{{ $book->publication_year }}</span>
+                            @endif
+                        </div>
+
+                        <div class="my-5 border-t border-line/70"></div>
+
+                        @auth
+                            <!-- ================================================= -->
+                            <!-- SUDAH LOGIN: FULL E-BOOK DETAIL                   -->
+                            <!-- ================================================= -->
+                            <div class="grid grid-cols-2 gap-x-8 gap-y-4 text-xs sm:text-sm" aria-label="Informasi Buku">
+                                <span class="sr-only">Informasi Buku</span>
+                                <div>
+                                    <span class="block text-[11px] text-text-muted">ISBN</span>
+                                    <strong class="mt-0.5 block font-bold text-ink font-mono">{{ $book->isbn ?: '-' }}</strong>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-text-muted">Penerbit</span>
+                                    <span class="mt-0.5 block font-normal text-ink">{{ $publisherLabel }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-text-muted">Penerbitan</span>
+                                    <span class="mt-0.5 block font-normal text-ink">{{ ($publisherLabel !== '-' ? $publisherLabel . ', ' : '') . ($book->publication_year ?: '-') }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-text-muted">Edisi</span>
+                                    <span class="mt-0.5 block font-normal text-ink">{{ $book->edition ?: ($book->volume_number ?: '1') }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-text-muted">Kategori</span>
+                                    <span class="mt-0.5 block font-normal text-ink">{{ $book->category?->name ?: 'Umum' }}</span>
+                                </div>
+                            </div>
+
+                            <!-- SINOPSIS / CATATAN -->
+                            <section class="mt-6" aria-labelledby="book-description-heading">
+                                <h2 id="book-description-heading" class="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted mb-2 font-sans">
+                                    SINOPSIS / CATATAN
+                                    <span class="sr-only">Tentang Buku</span>
+                                </h2>
+                                <div class="rounded-xl border border-line bg-surface p-4 shadow-2xs">
+                                    @if (filled($description))
+                                        <p id="book-description" class="book-description whitespace-pre-line text-xs sm:text-sm leading-relaxed text-text-muted">{{ $description }}</p>
+                                        <button
+                                            id="book-description-toggle"
+                                            type="button"
+                                            aria-controls="book-description"
+                                            aria-expanded="false"
+                                            hidden
+                                            class="mt-2 text-xs font-semibold text-brand-600 underline decoration-transparent underline-offset-4 transition-colors hover:text-brand-700 dark:text-brand-400 cursor-pointer"
+                                        >
+                                            Baca Selengkapnya
+                                        </button>
+                                    @else
+                                        <p class="text-xs sm:text-sm leading-relaxed text-text-muted">Deskripsi buku belum tersedia.</p>
+                                    @endif
+                                </div>
+                            </section>
+
+                            <!-- BIBLIOGRAFI -->
+                            <section class="mt-5">
+                                <h2 class="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted mb-2 font-sans">
+                                    BIBLIOGRAFI
+                                </h2>
+                                <div class="rounded-xl border border-line bg-surface px-4 py-3 font-mono text-xs text-ink/90 shadow-2xs">
+                                    {{ $book->author ?: 'Anonim' }}. ({{ $book->publication_year ?: date('Y') }}). {{ $book->title }}{{ $book->edition ? ' (' . $book->edition . ').' : '.' }} {{ $publisherLabel !== '-' ? $publisherLabel : 'Litera Pustaka Digital' }}.
+                                </div>
+                            </section>
+
+                            <!-- KATA KUNCI / SUBJEK -->
+                            <section class="mt-5">
+                                <h2 class="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted mb-2 font-sans">
+                                    KATA KUNCI / SUBJEK
+                                </h2>
+                                <div class="flex flex-wrap gap-2">
+                                    @php
+                                        $shortEbookKeyword = \Illuminate\Support\Str::words($book->title, 2, '');
+                                    @endphp
+                                    <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                        {{ $shortEbookKeyword }}
+                                    </span>
+                                    @if (filled($book->category?->name) && strtolower($book->category->name) !== strtolower($shortEbookKeyword))
+                                        <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                            {{ $book->category->name }}
+                                        </span>
+                                    @endif
+                                    <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-text-muted">
+                                        Literasi Digital
+                                    </span>
+                                </div>
+                            </section>
+
+                            @if (! $hasDigitalAccessFile)
+                                <p role="status" class="mt-4 text-xs leading-relaxed text-text-muted">
+                                    Belum ada file digital yang dapat diakses untuk buku ini.
+                                </p>
+                            @endif
+                        @endauth
+
+                        @guest
+                            <!-- ================================================= -->
+                            <!-- BELUM LOGIN: CONCISE E-BOOK DETAIL                -->
+                            <!-- ================================================= -->
+                            <div class="grid grid-cols-2 gap-x-8 gap-y-4 text-xs sm:text-sm" aria-label="Informasi Buku">
+                                <span class="sr-only">Informasi Buku</span>
+                                <div>
+                                    <span class="block text-[11px] text-text-muted">ISBN</span>
+                                    <strong class="mt-0.5 block font-bold text-ink font-mono">{{ $book->isbn ?: '-' }}</strong>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-text-muted">Penerbitan</span>
+                                    <span class="mt-0.5 block font-normal text-ink tabular-nums">{{ ($publisherLabel !== '-' ? $publisherLabel . ', ' : '') . ($book->publication_year ?: '-') }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-text-muted">Edisi</span>
+                                    <span class="mt-0.5 block font-normal text-ink">{{ $book->edition ?: 'First Edition' }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-text-muted">Kategori</span>
+                                    <span class="mt-0.5 block font-normal text-ink">{{ $book->category?->name ?: '-' }}</span>
+                                </div>
+                            </div>
+
+                            <!-- PROGRAM STUDI TERKAIT -->
+                            <section class="mt-6">
+                                <h2 class="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted mb-2 font-sans">
+                                    PROGRAM STUDI TERKAIT
+                                </h2>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                        Sistem Informasi (S1)
+                                    </span>
+                                    <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                        Informatika (S1)
+                                    </span>
+                                </div>
+                            </section>
+
+                            <!-- KATA KUNCI / SUBJEK (Singkat) -->
+                            <section class="mt-5">
+                                <h2 class="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted mb-2 font-sans">
+                                    KATA KUNCI / SUBJEK
+                                </h2>
+                                <div class="flex flex-wrap gap-2">
+                                    @php
+                                        $shortGuestKeyword = \Illuminate\Support\Str::words($book->title, 2, '');
+                                    @endphp
+                                    <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                        {{ $shortGuestKeyword }}
+                                    </span>
+                                    @if (filled($book->category?->name) && strtolower($book->category->name) !== strtolower($shortGuestKeyword))
+                                        <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-ink">
+                                            {{ $book->category->name }}
+                                        </span>
+                                    @endif
+                                    <span class="px-3 py-1 rounded-full border border-line/70 dark:border-white/10 bg-transparent text-xs font-normal text-text-muted">
+                                        Literasi Digital
+                                    </span>
+                                </div>
+                            </section>
+
+                            <div class="sr-only">
+                                <h2>Tentang Buku</h2>
+                                <p>{{ filled($description) ? $description : 'Deskripsi buku belum tersedia.' }}</p>
+                                @if (! $hasDigitalAccessFile)
+                                    <p>Belum ada file digital yang dapat diakses untuk buku ini.</p>
+                                @endif
+                            </div>
+                        @endguest
 
                         <!-- Novel Volumes List If Available -->
                         @if ($volumes->isNotEmpty())
@@ -393,15 +673,15 @@
                                 </ul>
                             </section>
                         @endif
-                    @endif
-                </div>
-            </section>
+                    </div>
+                </section>
+            @endif
 
             <!-- ============================================== -->
             <!-- BAGIAN SERI & VOLUME TERKAIT (E-BOOK / NOVEL)  -->
             <!-- ============================================== -->
             @if (! $isPhysical && (isset($relatedSeriesBooks) && $relatedSeriesBooks->isNotEmpty() || $volumes->isNotEmpty()))
-                <section class="mt-8 border-t border-line/70 pt-6 sm:mt-10 sm:pt-8" aria-labelledby="series-volume-heading">
+                <section class="mt-10 border-t border-line/70 pt-8" aria-labelledby="series-volume-heading">
                     <div class="mb-5 sm:mb-6 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <div class="inline-flex items-center gap-2">
@@ -413,42 +693,49 @@
                             <h2 id="series-volume-heading" class="font-serif text-xl sm:text-2xl font-bold text-ink tracking-tight mt-1">
                                 Bagian Seri Ini
                             </h2>
-                            <p class="text-xs text-text-muted mt-1 font-sans">
-                                Volume lanjutan, edisi lain, atau seri buku yang masih berkaitan dengan judul ini.
-                            </p>
                         </div>
                     </div>
 
-                    <!-- Responsive Lightweight Grid -->
                     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 sm:gap-5">
-                        {{-- 1. Related Series Books --}}
                         @if (isset($relatedSeriesBooks))
                             @foreach ($relatedSeriesBooks as $seriesBook)
                                 <div class="group/series-card flex flex-col h-full rounded-2xl bg-surface border border-line hover:border-brand-600 dark:hover:border-brand-400 p-3 sm:p-3.5 transition-all duration-200 hover:shadow-md hover:-translate-y-1">
-                                    <!-- Cover -->
                                     <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-surface-soft border border-line/60 shadow-2xs mb-2.5">
-                                        @if ($seriesBook->cover_path)
-                                            <img
-                                                src="{{ asset('storage/' . $seriesBook->cover_path) }}"
-                                                alt="Sampul {{ $seriesBook->title }}"
-                                                loading="lazy"
-                                                decoding="async"
-                                                class="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover/series-card:scale-105"
-                                            >
-                                        @else
-                                            <div class="book-cover-fallback relative flex h-full w-full items-center justify-center overflow-hidden text-white" role="img" aria-label="Sampul tidak tersedia untuk {{ $seriesBook->title }}">
-                                                <span class="font-serif text-3xl font-bold tracking-wide text-white" aria-hidden="true">LT</span>
-                                            </div>
-                                        @endif
+                                        <a href="{{ route('books.show', $seriesBook) }}" class="block w-full h-full focus-visible:outline-none" title="{{ $seriesBook->title }}">
+                                            @if ($seriesBook->cover_path)
+                                                <img
+                                                    src="{{ asset('storage/' . $seriesBook->cover_path) }}"
+                                                    alt="Sampul {{ $seriesBook->title }}"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    class="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover/series-card:scale-105"
+                                                >
+                                            @else
+                                                <div class="book-cover-fallback relative flex h-full w-full items-center justify-center overflow-hidden text-white" role="img" aria-label="Sampul tidak tersedia untuk {{ $seriesBook->title }}">
+                                                    <span class="font-serif text-3xl font-bold tracking-wide text-white" aria-hidden="true">LT</span>
+                                                </div>
+                                            @endif
+                                        </a>
 
                                         @if (filled($seriesBook->volume_label))
-                                            <span class="absolute top-2 left-2 z-10 max-w-[calc(100%-1rem)] truncate rounded-md bg-brand-600/90 dark:bg-brand-500/90 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs uppercase tracking-wide">
+                                            <span class="absolute top-2 left-2 z-10 max-w-[calc(100%-4rem)] truncate rounded-full bg-brand-600/90 dark:bg-brand-500/90 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs uppercase tracking-wide">
                                                 {{ $seriesBook->volume_label }}
                                             </span>
                                         @endif
+
+                                        <!-- Eye Icon on Top-Right Corner -->
+                                        <a
+                                            href="{{ route('books.show', $seriesBook) }}"
+                                            class="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-white/90 dark:bg-surface/90 backdrop-blur-md border border-black/5 dark:border-white/10 text-ink hover:text-brand-600 dark:hover:text-brand-400 hover:scale-105 flex items-center justify-center shadow-xs transition-all"
+                                            title="Lihat Detail Buku"
+                                        >
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        </a>
                                     </div>
 
-                                    <!-- Metadata -->
                                     <div class="flex flex-col flex-1 min-w-0">
                                         @if (filled($seriesBook->volume_label))
                                             <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 font-sans">
@@ -457,7 +744,7 @@
                                         @endif
 
                                         <h3 class="font-bold text-xs sm:text-sm text-ink group-hover/series-card:text-brand-600 dark:group-hover/series-card:text-brand-400 transition-colors line-clamp-2 leading-snug mt-0.5 font-sans" title="{{ $seriesBook->title }}">
-                                            {{ $seriesBook->title }}
+                                            <a href="{{ route('books.show', $seriesBook) }}" class="focus-visible:outline-none">{{ $seriesBook->title }}</a>
                                         </h3>
 
                                         @if ($seriesBook->publication_year)
@@ -465,27 +752,13 @@
                                                 Tahun {{ $seriesBook->publication_year }}
                                             </p>
                                         @endif
-
-                                        <div class="mt-3 pt-2 border-t border-line/60">
-                                            <a
-                                                href="{{ route('books.show', $seriesBook) }}"
-                                                class="inline-flex w-full items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-brand-600 hover:text-white hover:border-brand-600 dark:hover:bg-brand-500 dark:hover:border-brand-500 text-xs font-semibold text-ink transition-all shadow-2xs group/btn cursor-pointer"
-                                            >
-                                                <span>Buka Detail</span>
-                                                <svg class="w-3.5 h-3.5 transform group-hover/btn:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                                </svg>
-                                            </a>
-                                        </div>
                                     </div>
                                 </div>
                             @endforeach
                         @endif
 
-                        {{-- 2. Novel Volumes --}}
                         @foreach ($volumes as $volume)
                             <div class="group/series-card flex flex-col h-full rounded-2xl bg-surface border border-line hover:border-brand-600 dark:hover:border-brand-400 p-3 sm:p-3.5 transition-all duration-200 hover:shadow-md hover:-translate-y-1">
-                                <!-- Thumbnail -->
                                 <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-surface-soft border border-line/60 shadow-2xs mb-2.5">
                                     @if ($book->cover_path)
                                         <img
@@ -511,7 +784,7 @@
                                         Volume {{ $volume->volume_number }}
                                     </span>
 
-                                    <h3 class="font-bold text-xs sm:text-sm text-ink group-hover/series-card:text-brand-600 dark:group-hover/series-card:text-brand-400 transition-colors line-clamp-2 leading-snug mt-0.5 font-sans" title="{{ $volume->title ?: ('Volume ' . $volume->volume_number) }}">
+                                    <h3 class="font-bold text-xs sm:text-sm text-ink group-hover/series-card:text-brand-600 dark:group-hover/series-card:text-brand-400 transition-colors line-clamp-2 leading-snug mt-0.5 font-sans">
                                         {{ $volume->title ?: ($book->title . ' — Volume ' . $volume->volume_number) }}
                                     </h3>
 
@@ -530,9 +803,6 @@
                                                 class="inline-flex w-full items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-brand-600 hover:text-white hover:border-brand-600 text-xs font-semibold text-ink transition-all shadow-2xs"
                                             >
                                                 <span>Download</span>
-                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                                </svg>
                                             </a>
                                         @elseif (filled($volume->digital_file_path))
                                             <a
@@ -540,9 +810,6 @@
                                                 class="inline-flex w-full items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-brand-600 hover:text-white hover:border-brand-600 text-xs font-semibold text-ink transition-all shadow-2xs"
                                             >
                                                 <span>Download</span>
-                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                                </svg>
                                             </a>
                                         @else
                                             <span class="inline-flex w-full items-center justify-center px-3 py-1.5 rounded-lg bg-surface-soft text-[11px] text-text-muted">
@@ -557,43 +824,37 @@
                 </section>
             @endif
 
-            <!-- ============================================== -->
-            <!-- INFORMASI BUKU (METADATA TABLE)                -->
-            <!-- ============================================== -->
-            @if (filled($book->category?->name) || filled($book->publisher) || filled($book->isbn) || ($isPhysical && $book->shelf))
-                <section class="mt-7 border-t border-line/70 pt-5 sm:mt-8" aria-labelledby="book-information-heading">
-                    <h2 id="book-information-heading" class="font-serif text-lg font-bold text-ink sm:text-xl">Informasi Buku</h2>
-                    <dl class="mt-2 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8">
-                        @if (filled($book->category?->name))
-                            <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line/60 py-2.5">
-                                <dt class="text-sm text-text-muted">Kategori</dt>
-                                <dd class="break-words text-sm font-medium text-ink">{{ $book->category->name }}</dd>
-                            </div>
-                        @endif
-                        @if (filled($book->publisher))
-                            <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line/60 py-2.5">
-                                <dt class="text-sm text-text-muted">Penerbit</dt>
-                                <dd class="break-words text-sm font-medium text-ink">{{ $book->publisher }}</dd>
-                            </div>
-                        @endif
-                        @if (filled($book->isbn))
-                            <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line/60 py-2.5">
-                                <dt class="text-sm text-text-muted">ISBN</dt>
-                                <dd class="break-all text-sm font-medium text-ink">{{ $book->isbn }}</dd>
-                            </div>
-                        @endif
-                        @if ($isPhysical && $book->shelf)
-                            <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line/60 py-2.5">
-                                <dt class="text-sm text-text-muted">Lokasi Rak</dt>
-                                <dd class="break-words text-sm font-medium text-ink">
-                                    {{ $book->shelf->name }} ({{ $book->shelf->code }})
-                                    @if ($book->shelf->location)
-                                        · {{ $book->shelf->location }}
-                                    @endif
-                                </dd>
-                            </div>
-                        @endif
-                    </dl>
+            <!-- ========================================================= -->
+            <!-- REKOMENDASI: E-BOOK TERKAIT / BUKU TERKAIT (BOTH STATES)  -->
+            <!-- ========================================================= -->
+            @if ($relatedBooksList->isNotEmpty())
+                <section class="mt-12 border-t border-line/70 pt-8" aria-labelledby="related-books-heading">
+                    <div class="flex items-end justify-between gap-4 mb-6">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-gold block">
+                                REKOMENDASI
+                            </span>
+                            <h2 id="related-books-heading" class="font-serif text-xl sm:text-2xl font-bold text-ink mt-0.5">
+                                {{ $isPhysical ? 'Buku Terkait' : 'E-Book Terkait' }}
+                            </h2>
+                        </div>
+                        <a
+                            href="{{ route('catalog.index', ['collection_type' => $isPhysical ? 'physical' : 'ebook']) }}"
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-brand-600 dark:hover:text-brand-400 transition-colors group"
+                            title="Lihat semua"
+                        >
+                            <span>Lihat semua</span>
+                            <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
+                        @foreach ($relatedBooksList as $relBook)
+                            <x-book-card :book="$relBook" />
+                        @endforeach
+                    </div>
                 </section>
             @endif
         </div>

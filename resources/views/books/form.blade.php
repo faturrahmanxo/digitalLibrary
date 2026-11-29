@@ -48,7 +48,7 @@
 
                 <!-- Live Cover Preview Box -->
                 <div class="flex flex-col items-center">
-                    <div id="cover-preview-wrapper" class="w-full max-w-[220px] aspect-[3/4] rounded-xl border-2 border-dashed border-line bg-surface-soft/60 relative overflow-hidden shadow-md flex items-center justify-center transition-all duration-200">
+                    <div id="cover-preview-wrapper" class="w-full max-w-[220px] aspect-[3/4] rounded-xl border-2 {{ $errors->has('cover') ? 'border-danger-fg ring-2 ring-danger-fg/40' : 'border-dashed border-line' }} bg-surface-soft/60 relative overflow-hidden shadow-md flex items-center justify-center transition-all duration-200">
                         @if ($book->cover_path)
                             <img id="cover-preview-img" src="{{ asset('storage/' . $book->cover_path) }}" alt="{{ $book->title }}" class="w-full h-full object-cover">
                             <div id="cover-preview-placeholder" class="hidden text-center p-4">
@@ -77,6 +77,9 @@
                         </svg>
                         <span>{{ $book->cover_path ? 'Ganti Sampul Buku' : 'Pilih Sampul Buku' }}</span>
                     </button>
+                    @error('cover')
+                        <p class="mt-2 text-xs font-medium text-danger-fg text-center">{{ $message }}</p>
+                    @enderror
                     <p class="mt-1.5 text-[11px] text-text-muted text-center">Rasio 3:4 disarankan. Maks. 2MB.</p>
                 </div>
 
@@ -87,44 +90,6 @@
                         <span class="w-1.5 h-1.5 rounded-full {{ $currentStatus === 'active' ? 'bg-success-fg' : 'bg-text-muted' }}"></span>
                         <span id="preview-status-text">{{ $currentStatus === 'active' ? 'Aktif' : 'Nonaktif' }}</span>
                     </span>
-                </div>
-
-                <!-- Physical Stock Summary (Only if Physical) -->
-                <div id="preview-stock-panel" class="{{ $currentType === 'physical' ? 'block' : 'hidden' }} pt-3 border-t border-line space-y-2">
-                    <h3 class="text-xs font-bold text-ink uppercase tracking-wider">Informasi Inventaris Fisik</h3>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <div class="p-2.5 rounded-control bg-surface-soft border border-line">
-                            <span class="block text-text-muted text-[11px]">Tersedia</span>
-                            <span id="preview-stock-available" class="text-sm font-bold text-ink tabular-nums">{{ $availableCopies }}</span> eks
-                        </div>
-                        <div class="p-2.5 rounded-control bg-surface-soft border border-line">
-                            <span class="block text-text-muted text-[11px]">Total Koleksi</span>
-                            <span id="preview-stock-total" class="text-sm font-bold text-ink tabular-nums">{{ $totalCopies }}</span> eks
-                        </div>
-                        <div class="p-2.5 rounded-control bg-surface-soft border border-line">
-                            <span class="block text-text-muted text-[11px]">Dipinjam</span>
-                            <span id="preview-stock-borrowed" class="text-sm font-bold text-ink tabular-nums">{{ $borrowedCopies }}</span> eks
-                        </div>
-                        <div class="p-2.5 rounded-control bg-surface-soft border border-line">
-                            <span class="block text-text-muted text-[11px]">Direservasi</span>
-                            <span id="preview-stock-reserved" class="text-sm font-bold text-ink tabular-nums">{{ $reservedCopies }}</span> eks
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Digital Format Indicator (Only if E-book / Novel) -->
-                <div id="preview-digital-panel" class="{{ $currentType !== 'physical' ? 'block' : 'hidden' }} pt-3 border-t border-line">
-                    <div class="p-3 rounded-control bg-brand-50/60 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-500/20 text-xs">
-                        <div class="flex items-center gap-2 text-brand-700 dark:text-brand-400 font-semibold mb-1">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                            </svg>
-                            <span>Koleksi Digital</span>
-                        </div>
-                        <p class="text-[11px] text-text-muted leading-relaxed">
-                            E-book diakses secara daring atau diunduh via tautan valid. Tidak memerlukan rak buku fisik atau stok eksemplar.
-                        </p>
-                    </div>
                 </div>
             </div>
         </div>
@@ -188,32 +153,30 @@
                             class="w-full min-h-11 px-3.5 py-2 rounded-control border {{ $errors->has('collection_type') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm focus:outline-2 focus:outline-focus cursor-pointer"
                         >
                             <option value="physical" @selected($currentType === 'physical')>Buku Fisik (Inventaris Perpustakaan)</option>
-                            <option value="ebook" @selected(in_array($currentType, ['ebook', 'e-book'], true))>E-book Keilmuan (Pustaka Digital)</option>
-                            <option value="novel" @selected($currentType === 'novel')>E-book Novel / Novel Digital</option>
+                            <option value="ebook" @selected(in_array($currentType, ['ebook', 'e-book', 'novel'], true))>E-book (Pustaka Digital)</option>
                         </select>
                         @error('collection_type')
                             <p class="mt-1.5 text-xs font-medium text-danger-fg">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Common Field: Kategori -->
+                    <!-- Common Field: Kategori (Searchable & Creatable Select) -->
                     <div>
                         <label for="category_id" class="block text-sm font-semibold text-ink mb-1.5">
                             Kategori <span class="text-danger-fg" aria-hidden="true">*</span>
                         </label>
-                        <select
-                            id="category_id"
+                        <x-searchable-select
                             name="category_id"
-                            required
-                            class="w-full min-h-11 px-3.5 py-2 rounded-control border {{ $errors->has('category_id') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm focus:outline-2 focus:outline-focus cursor-pointer"
-                        >
-                            <option value="">-- Pilih Kategori --</option>
-                            @foreach ($categories as $cat)
-                                <option value="{{ $cat->id }}" @selected((string) old('category_id', $book->category_id) === (string) $cat->id)>
-                                    {{ $cat->name }}
-                                </option>
-                            @endforeach
-                        </select>
+                            id="category_id"
+                            :options="$categories"
+                            :selected="old('category_id', $book->category_id)"
+                            placeholder="Pilih Kategori"
+                            searchPlaceholder="Cari atau buat kategori..."
+                            :creatable="true"
+                            :createUrl="route('categories.store')"
+                            createLabel="Kategori"
+                            :required="true"
+                        />
                         @error('category_id')
                             <p class="mt-1.5 text-xs font-medium text-danger-fg">{{ $message }}</p>
                         @enderror
@@ -256,23 +219,22 @@
                         @enderror
                     </div>
 
-                    <!-- Common Field: Penerbit (Opsional) -->
+                    <!-- Common Field: Penerbit (Searchable & Creatable Select) -->
                     <div>
                         <label for="publisher_id" class="block text-sm font-semibold text-ink mb-1.5">
                             Penerbit <span class="text-xs text-text-muted font-normal">(Opsional)</span>
                         </label>
-                        <select
-                            id="publisher_id"
+                        <x-searchable-select
                             name="publisher_id"
-                            class="w-full min-h-11 px-3.5 py-2 rounded-control border {{ $errors->has('publisher_id') ? 'border-danger-fg' : 'border-line' }} bg-surface text-ink text-sm focus:outline-2 focus:outline-focus cursor-pointer"
-                        >
-                            <option value="">-- Pilih Penerbit Terdaftar --</option>
-                            @foreach ($publishers as $pub)
-                                <option value="{{ $pub->id }}" @selected((string) old('publisher_id', $book->publisher_id) === (string) $pub->id)>
-                                    {{ $pub->name }}
-                                </option>
-                            @endforeach
-                        </select>
+                            id="publisher_id"
+                            :options="$publishers"
+                            :selected="old('publisher_id', $book->publisher_id)"
+                            placeholder="Pilih Penerbit"
+                            searchPlaceholder="Cari atau buat penerbit..."
+                            :creatable="true"
+                            :createUrl="route('publishers.store')"
+                            createLabel="Penerbit"
+                        />
                         <input
                             type="hidden"
                             name="publisher"
@@ -284,20 +246,22 @@
                         @enderror
                     </div>
 
-                    <!-- Common Field: Tahun Terbit (Opsional) -->
+                    <!-- Common Field: Tahun Terbit (Wajib) -->
                     <div>
                         <label for="publication_year" class="block text-sm font-semibold text-ink mb-1.5">
-                            Tahun Terbit <span class="text-xs text-text-muted font-normal">(Opsional)</span>
+                            Tahun Terbit <span class="text-danger-fg" aria-hidden="true">*</span>
                         </label>
                         <input
                             id="publication_year"
                             name="publication_year"
                             type="number"
+                            required
                             min="1000"
                             max="2100"
                             value="{{ old('publication_year', $book->publication_year) }}"
+                            aria-invalid="{{ $errors->has('publication_year') ? 'true' : 'false' }}"
                             placeholder="Contoh: 2024"
-                            class="w-full min-h-11 px-3.5 py-2 rounded-control border {{ $errors->has('publication_year') ? 'border-danger-fg' : 'border-line' }} bg-surface text-ink text-sm tabular-nums focus:outline-2 focus:outline-focus"
+                            class="w-full min-h-11 px-3.5 py-2 rounded-control border {{ $errors->has('publication_year') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm tabular-nums focus:outline-2 focus:outline-focus"
                         >
                         @error('publication_year')
                             <p class="mt-1.5 text-xs font-medium text-danger-fg">{{ $message }}</p>
@@ -351,23 +315,22 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <!-- Rak Buku -->
+                        <!-- Rak Buku (Searchable & Creatable Select) -->
                         <div>
                             <label for="shelf_id" class="block text-sm font-semibold text-ink mb-1.5">
                                 Rak Buku <span class="text-danger-fg" aria-hidden="true">*</span>
                             </label>
-                            <select
-                                id="shelf_id"
+                            <x-searchable-select
                                 name="shelf_id"
-                                class="w-full min-h-11 px-3.5 py-2 rounded-control border {{ $errors->has('shelf_id') ? 'border-danger-fg' : 'border-line' }} bg-surface text-ink text-sm focus:outline-2 focus:outline-focus cursor-pointer"
-                            >
-                                <option value="">-- Pilih Rak Buku --</option>
-                                @foreach ($shelves as $shelf)
-                                    <option value="{{ $shelf->id }}" @selected((string) old('shelf_id', $book->shelf_id) === (string) $shelf->id)>
-                                        {{ $shelf->name }} ({{ $shelf->code }}){{ filled($shelf->location) ? ' - ' . $shelf->location : '' }}
-                                    </option>
-                                @endforeach
-                            </select>
+                                id="shelf_id"
+                                :options="$shelves->map(fn($s) => ['id' => $s->id, 'label' => $s->name . ' (' . $s->code . ')' . (filled($s->location) ? ' - ' . $s->location : '')])"
+                                :selected="old('shelf_id', $book->shelf_id)"
+                                placeholder="Pilih Rak Buku"
+                                searchPlaceholder="Cari atau buat rak..."
+                                :creatable="true"
+                                :createUrl="route('shelves.store')"
+                                createLabel="Rak"
+                            />
                             @error('shelf_id')
                                 <p class="mt-1.5 text-xs font-medium text-danger-fg">{{ $message }}</p>
                             @enderror
@@ -459,112 +422,132 @@
                 </div>
 
                 <!-- ================================================= -->
-                <!-- DYNAMIC SECTION: NOVEL SERIES & VOLUME SUPPORT   -->
+                <!-- DYNAMIC SECTION: NOVEL, SERIES & VOLUME SUPPORT   -->
                 <!-- ================================================= -->
-                <div id="section-novel-series" class="{{ $currentType === 'novel' ? 'block' : 'hidden' }} pt-5 border-t border-line space-y-4">
-                    <div class="flex items-center justify-between">
+                @php
+                    $hasSeriesData = filled(old('series_title', $book->series_title)) || filled(old('series_id', $book->series_id)) || filled(old('volume_number', $book->volume_number)) || filled(old('volume_label', $book->volume_label));
+                    $initialSeriesType = old('series_type', $hasSeriesData ? 'series' : 'standalone');
+                @endphp
+                <div id="section-novel-series" class="pt-5 border-t border-line space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
                             <h3 class="text-base font-bold text-ink flex items-center gap-2">
                                 <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                                 </svg>
-                                <span>Struktur Seri &amp; Volume Novel</span>
+                                <span>Format Novel, Seri &amp; Volume</span>
                             </h3>
-                            <p class="text-xs text-text-muted mt-0.5">Hubungkan buku ini dengan seri atau volume lain agar tampil pada section "Bagian Seri Ini" di detail page.</p>
+                            <p class="text-xs text-text-muted mt-0.5">Atur struktur seri buku atau novel agar terhubung dengan volume terkait di katalog perpustakaan.</p>
                         </div>
-                        @if ($isEdit && $book->collection_type === 'novel')
-                            <a href="{{ route('books.volumes.index', $book) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-500/30 bg-brand-500/10 text-brand-700 dark:text-brand-300 text-xs font-semibold hover:bg-brand-500/20 transition-colors">
-                                <span>Kelola Sub-Volume ({{ $book->novelVolumes()->count() }})</span>
-                                &rarr;
-                            </a>
-                        @endif
+
+                        <!-- Segmented Switcher: Novel Tunggal vs Novel Berseri -->
+                        <div class="inline-flex rounded-control border border-line bg-surface-soft p-1 text-xs font-semibold shrink-0">
+                            <button
+                                type="button"
+                                id="btn-novel-standalone"
+                                class="px-3 py-1 rounded-control transition-colors cursor-pointer {{ $initialSeriesType === 'standalone' ? 'bg-surface text-ink shadow-xs' : 'text-text-muted hover:text-ink' }}"
+                            >
+                                Novel Tunggal
+                            </button>
+                            <button
+                                type="button"
+                                id="btn-novel-series"
+                                class="px-3 py-1 rounded-control transition-colors cursor-pointer {{ $initialSeriesType === 'series' ? 'bg-brand-600 text-white shadow-xs' : 'text-text-muted hover:text-ink' }}"
+                            >
+                                Novel Berseri
+                            </button>
+                        </div>
+                        <input type="hidden" name="series_type" id="series_type_input" value="{{ $initialSeriesType }}">
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Judul Seri / Judul Induk -->
-                        <div>
-                            <label for="series_title" class="block text-xs font-semibold text-ink mb-1.5">
-                                Nama Seri / Judul Induk <span class="text-xs text-text-muted font-normal">(Opsional)</span>
-                            </label>
-                            <input
-                                id="series_title"
-                                name="series_title"
-                                type="text"
-                                value="{{ old('series_title', $book->series_title) }}"
-                                placeholder="Contoh: Laskar Pelangi, Bumi Manusia"
-                                class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
-                            >
-                            <p class="mt-1 text-[11px] text-text-muted">Buku dengan nama seri yang sama otomatis saling terhubung.</p>
+                    <!-- Series Fields Container -->
+                    <div id="series-fields-container" class="{{ $initialSeriesType === 'series' ? 'block' : 'hidden' }} space-y-4 pt-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Judul Seri / Judul Induk -->
+                            <div>
+                                <label for="series_title" class="block text-xs font-semibold text-ink mb-1.5">
+                                    Nama Seri / Judul Induk <span class="text-xs text-text-muted font-normal">(Opsional)</span>
+                                </label>
+                                <input
+                                    id="series_title"
+                                    name="series_title"
+                                    type="text"
+                                    value="{{ old('series_title', $book->series_title) }}"
+                                    placeholder="Contoh: Laskar Pelangi, Harry Potter, Bumi Series"
+                                    class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
+                                >
+                                <p class="mt-1 text-[11px] text-text-muted">Buku dengan nama seri yang sama otomatis saling terhubung pada detail halaman.</p>
+                            </div>
+
+                            <!-- Relasi Buku Induk (series_id) -->
+                            <div>
+                                <label for="series_id" class="block text-xs font-semibold text-ink mb-1.5">
+                                    Induk Seri Buku <span class="text-xs text-text-muted font-normal">(Opsional)</span>
+                                </label>
+                                <select
+                                    id="series_id"
+                                    name="series_id"
+                                    class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm focus:outline-2 focus:outline-focus cursor-pointer"
+                                >
+                                    <option value="">-- Tidak Berinduk / Buku Volume Pertama --</option>
+                                    @foreach ($seriesCandidates ?? [] as $cand)
+                                        <option value="{{ $cand->id }}" @selected((string) old('series_id', $book->series_id) === (string) $cand->id)>
+                                            {{ $cand->title }} ({{ $cand->author }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-1 text-[11px] text-text-muted">Pilih buku volume 1 jika buku ini merupakan volume lanjutan.</p>
+                            </div>
                         </div>
 
-                        <!-- Relasi Buku Induk (series_id) -->
-                        <div>
-                            <label for="series_id" class="block text-xs font-semibold text-ink mb-1.5">
-                                Induk Seri Buku <span class="text-xs text-text-muted font-normal">(Opsional)</span>
-                            </label>
-                            <select
-                                id="series_id"
-                                name="series_id"
-                                class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm focus:outline-2 focus:outline-focus cursor-pointer"
-                            >
-                                <option value="">-- Tidak Berinduk / Buku Volume Pertama --</option>
-                                @foreach ($seriesCandidates ?? [] as $cand)
-                                    <option value="{{ $cand->id }}" @selected((string) old('series_id', $book->series_id) === (string) $cand->id)>
-                                        {{ $cand->title }} ({{ $cand->author }})
-                                    </option>
-                                @endforeach
-                            </select>
-                            <p class="mt-1 text-[11px] text-text-muted">Pilih buku volume 1 jika buku ini merupakan volume lanjutan.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Urutan Volume (Angka) -->
+                            <div>
+                                <label for="volume_number" class="block text-xs font-semibold text-ink mb-1.5">
+                                    Nomor Urutan Volume <span class="text-xs text-text-muted font-normal">(Angka)</span>
+                                </label>
+                                <input
+                                    id="volume_number"
+                                    name="volume_number"
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    value="{{ old('volume_number', $book->volume_number) }}"
+                                    placeholder="1, 2, 3..."
+                                    class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm tabular-nums focus:outline-2 focus:outline-focus"
+                                >
+                            </div>
+
+                            <!-- Label Volume (Teks) -->
+                            <div>
+                                <label for="volume_label" class="block text-xs font-semibold text-ink mb-1.5">
+                                    Label / Nama Volume <span class="text-xs text-text-muted font-normal">(Opsional)</span>
+                                </label>
+                                <input
+                                    id="volume_label"
+                                    name="volume_label"
+                                    type="text"
+                                    value="{{ old('volume_label', $book->volume_label) }}"
+                                    placeholder="Contoh: Volume 1, Bagian 2, Buku 1"
+                                    class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
+                                >
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <!-- Urutan Volume (Angka) -->
-                        <div>
-                            <label for="volume_number" class="block text-xs font-semibold text-ink mb-1.5">
-                                Nomor Urutan Volume <span class="text-xs text-text-muted font-normal">(Angka)</span>
-                            </label>
-                            <input
-                                id="volume_number"
-                                name="volume_number"
-                                type="number"
-                                min="1"
-                                step="1"
-                                value="{{ old('volume_number', $book->volume_number) }}"
-                                placeholder="1, 2, 3..."
-                                class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm tabular-nums focus:outline-2 focus:outline-focus"
-                            >
-                        </div>
-
-                        <!-- Label Volume (Teks) -->
-                        <div>
-                            <label for="volume_label" class="block text-xs font-semibold text-ink mb-1.5">
-                                Label / Nama Volume
-                            </label>
-                            <input
-                                id="volume_label"
-                                name="volume_label"
-                                type="text"
-                                value="{{ old('volume_label', $book->volume_label) }}"
-                                placeholder="Contoh: Volume 1, Bagian 2, Buku 1"
-                                class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
-                            >
-                        </div>
-
-                        <!-- Versi / Edisi -->
-                        <div>
-                            <label for="edition" class="block text-xs font-semibold text-ink mb-1.5">
-                                Versi / Edisi <span class="text-xs text-text-muted font-normal">(Opsional)</span>
-                            </label>
-                            <input
-                                id="edition"
-                                name="edition"
-                                type="text"
-                                value="{{ old('edition', $book->edition) }}"
-                                placeholder="Contoh: Edisi Revisi, Cetakan 2"
-                                class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
-                            >
-                        </div>
+                    <!-- Edisi / Cetakan (Relevan baik untuk Novel Tunggal maupun Berseri) -->
+                    <div class="max-w-sm pt-1">
+                        <label for="edition" class="block text-xs font-semibold text-ink mb-1.5">
+                            Versi / Edisi Cetakan <span class="text-xs text-text-muted font-normal">(Opsional)</span>
+                        </label>
+                        <input
+                            id="edition"
+                            name="edition"
+                            type="text"
+                            value="{{ old('edition', $book->edition) }}"
+                            placeholder="Contoh: Edisi Revisi, Cetakan ke-2"
+                            class="w-full min-h-11 px-3.5 py-2 rounded-control border border-line bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
+                        >
                     </div>
                 </div>
 
@@ -640,27 +623,53 @@
             function updateCollectionType() {
                 const type = collectionTypeSelect.value;
                 const isPhysical = type === 'physical';
-                const isNovel = type === 'novel';
 
                 if (sectionPhysical) sectionPhysical.classList.toggle('hidden', !isPhysical);
                 if (sectionEbook) sectionEbook.classList.toggle('hidden', isPhysical);
-                if (sectionNovelSeries) sectionNovelSeries.classList.toggle('hidden', !isNovel);
                 if (previewStockPanel) previewStockPanel.classList.toggle('hidden', !isPhysical);
                 if (previewDigitalPanel) previewDigitalPanel.classList.toggle('hidden', isPhysical);
 
                 if (previewTypeBadge) {
-                    if (isPhysical) {
-                        previewTypeBadge.textContent = 'Buku Fisik';
-                    } else if (type === 'novel') {
-                        previewTypeBadge.textContent = 'Novel';
-                    } else {
-                        previewTypeBadge.textContent = 'E-book';
-                    }
+                    previewTypeBadge.textContent = isPhysical ? 'Buku Fisik' : 'E-book';
                 }
             }
 
             if (collectionTypeSelect) {
                 collectionTypeSelect.addEventListener('change', updateCollectionType);
+                updateCollectionType();
+            }
+
+            // Novel format switcher (Novel Tunggal vs Novel Berseri)
+            const btnNovelStandalone = document.getElementById('btn-novel-standalone');
+            const btnNovelSeries = document.getElementById('btn-novel-series');
+            const seriesFieldsContainer = document.getElementById('series-fields-container');
+            const seriesTypeInput = document.getElementById('series_type_input');
+
+            function setNovelFormat(format) {
+                if (!seriesFieldsContainer || !seriesTypeInput) return;
+                seriesTypeInput.value = format;
+                if (format === 'series') {
+                    seriesFieldsContainer.classList.remove('hidden');
+                    if (btnNovelSeries) {
+                        btnNovelSeries.className = 'px-3 py-1 rounded-control transition-colors cursor-pointer bg-brand-600 text-white shadow-xs';
+                    }
+                    if (btnNovelStandalone) {
+                        btnNovelStandalone.className = 'px-3 py-1 rounded-control transition-colors cursor-pointer text-text-muted hover:text-ink';
+                    }
+                } else {
+                    seriesFieldsContainer.classList.add('hidden');
+                    if (btnNovelStandalone) {
+                        btnNovelStandalone.className = 'px-3 py-1 rounded-control transition-colors cursor-pointer bg-surface text-ink shadow-xs';
+                    }
+                    if (btnNovelSeries) {
+                        btnNovelSeries.className = 'px-3 py-1 rounded-control transition-colors cursor-pointer text-text-muted hover:text-ink';
+                    }
+                }
+            }
+
+            if (btnNovelStandalone && btnNovelSeries) {
+                btnNovelStandalone.addEventListener('click', () => setNovelFormat('standalone'));
+                btnNovelSeries.addEventListener('click', () => setNovelFormat('series'));
             }
 
             // Status select preview sync

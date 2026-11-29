@@ -245,6 +245,7 @@ class CatalogBackendCrudTest extends TestCase
             'author' => 'Alan Turing',
             'category_id' => $category->id,
             'collection_type' => 'ebook',
+            'publication_year' => 2024,
             'read_url' => 'https://books.example.com/view/computing',
             'download_url' => 'https://books.example.com/download/computing.pdf',
             'status' => 'active',
@@ -269,6 +270,7 @@ class CatalogBackendCrudTest extends TestCase
             'author' => 'Penulis',
             'category_id' => $category->id,
             'collection_type' => 'physical',
+            'publication_year' => 2024,
             'stock_total' => 3,
             'synopsis' => $dirtySynopsis,
         ]);

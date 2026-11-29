@@ -40,8 +40,8 @@ class ProfileController extends Controller
                 Rule::unique('users', 'username')->ignore($user->id),
             ],
         ], [
-            'name.required' => 'Nama tampilan wajib diisi.',
-            'name.max' => 'Nama tampilan maksimal 100 karakter.',
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.max' => 'Nama lengkap maksimal 100 karakter.',
             'username.required' => 'Username wajib diisi.',
             'username.min' => 'Username minimal 3 karakter.',
             'username.max' => 'Username maksimal 30 karakter.',

@@ -12,11 +12,11 @@
     </h1>
     <p class="text-xs sm:text-sm text-text-muted mt-1">
         @if (request()->routeIs('settings.profile'))
-            Kelola informasi identitas, foto profil, dan akun pengelola Litera.
+            Kelola informasi identitas, foto profil, dan akun pengelola Puslah.
         @elseif (request()->routeIs('settings.security'))
-            Kelola kata sandi dan pengaturan keamanan akun pengelola Litera.
+            Kelola kata sandi dan pengaturan keamanan akun pengelola Puslah.
         @elseif (request()->routeIs('settings.appearance'))
-            Sesuaikan preferensi tema antarmuka dan visual sistem Litera.
+            Sesuaikan preferensi tema antarmuka dan visual sistem Puslah.
         @else
             Kelola profil pengelola, keamanan autentikasi kata sandi, dan preferensi tampilan antarmuka.
         @endif

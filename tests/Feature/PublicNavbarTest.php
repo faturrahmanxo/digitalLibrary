@@ -17,20 +17,11 @@ class PublicNavbarTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('Litera.');
         $response->assertSee('src="'.asset('images/logo-Litera.png').'"', false);
         $response->assertSee('images/favicon.png');
         $response->assertSee('Beranda');
-        $response->assertSee('Jelajahi');
-        $response->assertSee('Tentang Kami');
-        $response->assertSee('/jelajahi');
-        $response->assertSee('genre=novel-fiksi', false);
-        $response->assertSee('genre=keilmuan-edukasi', false);
-        $response->assertSee('Novel');
-        $response->assertSee('Keilmuan');
-        $response->assertDontSee('Lihat Semua Koleksi Buku');
-        $response->assertDontSee('Koleksi roman, fiksi sastra');
-        $response->assertDontSee('Sains, teknologi, riset');
+        $response->assertSee('Buku Fisik');
+        $response->assertSee('E-Book');
         $response->assertSee('Masuk');
         $response->assertSee('id="theme-toggle-btn"', false);
         $response->assertDontSee('id="nav-search-toggle-btn"', false);
@@ -67,19 +58,26 @@ class PublicNavbarTest extends TestCase
             ->assertSee('Petualangan Baru.')
             ->assertSee('Pengetahuan Baru.')
             ->assertSee('Cerita Baru.')
-            ->assertSee('Dari pengetahuan yang memperluas wawasan hingga cerita yang membawa imajinasi. Temukan bacaan favoritmu dan jelajahi dunia literasi bersama Litera.')
+            ->assertSee('Dari pengetahuan yang memperluas wawasan hingga cerita yang membawa imajinasi. Temukan bacaan favoritmu dan jelajahi dunia literasi bersama Puslah.')
             ->assertSee('JELAJAHI KOLEKSI')
-            ->assertSee('Dua Dunia, Satu Perpustakaan.')
-            ->assertSee('Jelajahi beragam pengetahuan dan temukan kisah yang menginspirasi, semuanya dalam satu ruang baca digital.')
-            ->assertSee('E-book / Keilmuan')
-            ->assertSee('Jelajahi Novel')
-            ->assertSee('href="'.route('catalog.index', ['genre' => 'keilmuan-edukasi']).'"', false)
-            ->assertSee('href="'.route('catalog.index', ['genre' => 'novel-fiksi']).'"', false)
+            ->assertSee('Dua Pilihan, Satu Kenyamanan.')
+            ->assertSee('Buku Fisik')
+            ->assertSee('E-Book')
+            ->assertSee('href="'.route('catalog.index', ['collection_type' => 'physical']).'"', false)
+            ->assertSee('href="'.route('catalog.index', ['collection_type' => 'ebook']).'"', false)
             ->assertSee('card-interactive', false)
             ->assertDontSee('Jam Operasional Perpustakaan')
             ->assertDontSee('id="jam-layanan"', false)
             ->assertSee('action="'.route('catalog.index').'" method="GET"', false)
             ->assertSee('name="q"', false)
+            ->assertSee('name="collection_type"', false)
+            ->assertSee('id="search-spotlight-backdrop"', false)
+            ->assertSee('id="search-scope-trigger"', false)
+            ->assertSee('id="search-scope-menu"', false)
+            ->assertSee('id="search-focus-panel"', false)
+            ->assertDontSee('Semua Katalog')
+            ->assertSee('Katalog Buku Fisik')
+            ->assertSee('Pustaka E-Book')
             ->assertSee('placeholder="Cari judul buku, novel, atau penulis..."', false)
             ->assertSee('aria-label="Cari judul buku, novel, atau penulis"', false)
             ->assertSee('Telusuri')
@@ -116,6 +114,7 @@ class PublicNavbarTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Adinda Saraswati');
         $response->assertSee('Koleksi Saya');
+        $response->assertSee('Ajukan Buku');
         $response->assertSee('Profil Saya');
         $response->assertSee('Keluar');
         $response->assertSee('href="'.route('collection.index').'"', false);

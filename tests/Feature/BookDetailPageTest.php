@@ -209,7 +209,7 @@ class BookDetailPageTest extends TestCase
             ->assertSee('Volume 2')
             ->assertSee('Tahun 2024')
             ->assertSee('href="'.route('books.show', $book2).'"', false)
-            ->assertSee('Buka Detail');
+            ->assertDontSee('Buka Detail');
 
         // And from book 2 detail, book 1 is shown
         $response2 = $this->get(route('books.show', $book2));

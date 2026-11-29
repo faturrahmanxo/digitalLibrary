@@ -4,8 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Baca: {{ $book->title }} — Litera</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <title>Baca: {{ $book->title }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png?v=4') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico?v=4') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png?v=4') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -167,8 +169,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <div>
-                        <p class="font-semibold">Akses Digital Sivitas Akademika Kampus</p>
-                        <p class="mt-0.5 opacity-90">Pratinjau digital ini disajikan untuk keperluan telaah materi kuliah dan referensi karya ilmiah kampus. Eksemplar buku fisik lengkap dapat dipinjam melalui loket sirkulasi perpustakaan.</p>
+                        <p class="font-semibold">Akses Digital Sivitas Akademika Puslah</p>
+                        <p class="mt-0.5 opacity-90">Pratinjau digital ini disajikan untuk keperluan telaah materi kuliah dan referensi karya ilmiah Puslah. Eksemplar buku fisik lengkap dapat dipinjam melalui loket sirkulasi perpustakaan.</p>
                     </div>
                 </div>
 
@@ -208,7 +210,7 @@
                 <div class="mt-12 p-8 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-800 text-white text-center">
                     <h4 class="text-lg font-bold">Ingin membaca keseluruhan isi buku fisik ini?</h4>
                     <p class="text-xs sm:text-sm text-brand-100 max-w-lg mx-auto mt-2">
-                        Koleksi fisik lengkap tersedia di rak perpustakaan kampus. Anda dapat mengajukan peminjaman buku fisik secara online dan mengambilnya di loket sirkulasi.
+                        Koleksi fisik lengkap tersedia di rak perpustakaan Puslah. Anda dapat mengajukan peminjaman buku fisik secara online dan mengambilnya di loket sirkulasi.
                     </p>
                     <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
                         <button
@@ -286,11 +288,11 @@
                     </div>
                     <h3 class="text-base font-bold text-ink">Khusus Sivitas Akademika</h3>
                     <p class="text-xs text-text-muted mt-1 px-4">
-                        Peminjaman buku fisik perpustakaan hanya tersedia bagi sivitas akademika kampus (Mahasiswa, Dosen, &amp; Staf). Silakan masuk ke akun kampus Anda.
+                        Peminjaman buku fisik perpustakaan hanya tersedia bagi sivitas akademika Puslah (Mahasiswa, Dosen, &amp; Staf). Silakan masuk ke akun Puslah Anda.
                     </p>
                     <div class="mt-6 flex flex-col gap-2">
                         <a href="{{ route('login') }}" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold text-center shadow-xs">
-                            Masuk dengan Akun Kampus
+                            Masuk dengan Akun Puslah
                         </a>
                         <a href="{{ route('register') }}" class="w-full py-2.5 rounded-xl border border-line bg-surface hover:bg-surface-soft text-ink text-xs font-semibold text-center">
                             Daftar Akun Baru

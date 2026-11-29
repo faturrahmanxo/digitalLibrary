@@ -76,30 +76,33 @@ class CatalogController extends Controller
             }
         }
 
-        // Global search term
+        // Global search term (case-insensitive)
         if ($search !== '') {
-            $query->where(function ($sub) use ($search) {
-                $sub->where('title', 'like', "%{$search}%")
-                    ->orWhere('author', 'like', "%{$search}%")
-                    ->orWhere('isbn', 'like', "%{$search}%")
-                    ->orWhere('publisher', 'like', "%{$search}%")
-                    ->orWhereHas('publisher', fn ($pq) => $pq->where('name', 'like', "%{$search}%"));
+            $term = '%'.mb_strtolower($search).'%';
+            $query->where(function ($sub) use ($term) {
+                $sub->whereRaw('LOWER(title) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(author) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(COALESCE(isbn, "")) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(COALESCE(publisher, "")) LIKE ?', [$term])
+                    ->orWhereHas('category', fn ($cq) => $cq->whereRaw('LOWER(name) LIKE ?', [$term]))
+                    ->orWhereHas('publisher', fn ($pq) => $pq->whereRaw('LOWER(name) LIKE ?', [$term]));
             });
         }
 
-        // Specific field filters (Gunadarma-style advanced filters)
+        // Specific field filters (case-insensitive)
         if ($author !== '') {
-            $query->where('author', 'like', "%{$author}%");
+            $query->whereRaw('LOWER(author) LIKE ?', ['%'.mb_strtolower($author).'%']);
         }
 
         if ($isbn !== '') {
-            $query->where('isbn', 'like', "%{$isbn}%");
+            $query->whereRaw('LOWER(COALESCE(isbn, "")) LIKE ?', ['%'.mb_strtolower($isbn).'%']);
         }
 
         if ($publisher !== '') {
-            $query->where(function ($sub) use ($publisher) {
-                $sub->where('publisher', 'like', "%{$publisher}%")
-                    ->orWhereHas('publisher', fn ($pq) => $pq->where('name', 'like', "%{$publisher}%"));
+            $pubTerm = '%'.mb_strtolower($publisher).'%';
+            $query->where(function ($sub) use ($pubTerm) {
+                $sub->whereRaw('LOWER(COALESCE(publisher, "")) LIKE ?', [$pubTerm])
+                    ->orWhereHas('publisher', fn ($pq) => $pq->whereRaw('LOWER(name) LIKE ?', [$pubTerm]));
             });
         }
 
@@ -143,7 +146,15 @@ class CatalogController extends Controller
 
         $books = $query->paginate(15)->withQueryString();
 
-        $categories = Category::withCount('books')->orderBy('name')->get();
+        $categories = Category::whereHas('books')
+            ->when($categoryId, fn ($q) => $q->orWhere('id', (int) $categoryId))
+            ->withCount('books')
+            ->orderBy('name')
+            ->get();
+
+        if ($categories->isEmpty()) {
+            $categories = Category::withCount('books')->orderBy('name')->get();
+        }
         $shelves = Shelf::orderBy('name')->get();
 
         $years = Book::select('publication_year')
@@ -296,6 +307,58 @@ class CatalogController extends Controller
         $downloadLink = ! $isPhysical ? $book->getDownloadLink() : null;
         $relatedSeriesBooks = ! $isPhysical ? $book->getRelatedSeriesBooks() : collect();
 
+        $baseRelatedQuery = Book::query()
+            ->with(['category', 'publisher'])
+            ->where('id', '!=', $book->id)
+            ->where(function ($q) {
+                $q->where('status', Book::STATUS_ACTIVE)
+                    ->orWhereNull('status');
+            });
+
+        if ($isPhysical) {
+            $baseRelatedQuery->whereIn('collection_type', [Book::COLLECTION_TYPE_PHYSICAL, 'physical', 'fisik']);
+        } else {
+            $baseRelatedQuery->whereNotIn('collection_type', [Book::COLLECTION_TYPE_PHYSICAL, 'physical', 'fisik']);
+        }
+
+        // 1. Prioritaskan buku dengan Kategori yang sama DAN/ATAU Penulis yang sama
+        $matchedRelated = (clone $baseRelatedQuery)
+            ->where(function ($q) use ($book) {
+                if ($book->category_id) {
+                    $q->where('category_id', $book->category_id);
+                }
+                if (filled($book->author)) {
+                    $q->orWhere('author', $book->author);
+                }
+            })
+            ->orderByRaw('CASE 
+                WHEN category_id = ? AND author = ? THEN 1 
+                WHEN category_id = ? THEN 2 
+                WHEN author = ? THEN 3 
+                ELSE 4 END', [
+                $book->category_id ?? 0,
+                $book->author ?? '',
+                $book->category_id ?? 0,
+                $book->author ?? '',
+            ])
+            ->latest('id')
+            ->take(6)
+            ->get();
+
+        // 2. Fallback pelengkap jika buku dengan relasi kategori/penulis serupa kurang dari 6
+        if ($matchedRelated->count() < 6) {
+            $existingIds = $matchedRelated->pluck('id')->push($book->id)->all();
+            $fallbackBooks = (clone $baseRelatedQuery)
+                ->whereNotIn('id', $existingIds)
+                ->latest('id')
+                ->take(6 - $matchedRelated->count())
+                ->get();
+
+            $relatedBooks = $matchedRelated->concat($fallbackBooks);
+        } else {
+            $relatedBooks = $matchedRelated;
+        }
+
         return view('books.detail', [
             'book' => $book,
             'isPhysical' => $isPhysical,
@@ -304,6 +367,7 @@ class CatalogController extends Controller
             'userBorrowing' => $userBorrowing,
             'volumes' => $volumes,
             'relatedSeriesBooks' => $relatedSeriesBooks,
+            'relatedBooks' => $relatedBooks,
             'readLink' => $readLink,
             'downloadLink' => $downloadLink,
             'description' => $book->synopsis ?: $book->description,

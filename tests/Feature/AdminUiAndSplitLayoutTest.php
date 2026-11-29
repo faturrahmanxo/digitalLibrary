@@ -100,7 +100,7 @@ class AdminUiAndSplitLayoutTest extends TestCase
         $editRes->assertSee('Edit Koleksi Buku');
         $editRes->assertSee('Cover Buku');
         $editRes->assertSee('Buku Uji Split Layout');
-        $editRes->assertSee('Informasi Inventaris Fisik');
+        $editRes->assertSee('Status Katalog');
     }
 
     public function test_centralized_data_buku_table_view_and_filters(): void

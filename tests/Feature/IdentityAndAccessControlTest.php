@@ -139,8 +139,8 @@ class IdentityAndAccessControlTest extends TestCase
             'payload_hash' => hash('sha256', 'test-other'),
         ]);
 
-        // Own data accessible
-        $this->actingAs($anggota)->get(route('borrowings.show', $ownBorrowing))->assertOk();
+        // Own data accessible: redirected away from internal app layout to member collection portal
+        $this->actingAs($anggota)->get(route('borrowings.show', $ownBorrowing))->assertRedirect(route('collection.index', ['tab' => 'pengajuan']));
         $this->actingAs($anggota)->get(route('profile.edit'))->assertOk();
 
         // Other member's data is forbidden (IDOR protection)
