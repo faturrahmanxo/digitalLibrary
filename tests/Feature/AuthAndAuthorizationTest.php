@@ -137,7 +137,7 @@ class AuthAndAuthorizationTest extends TestCase
             'role' => User::ROLE_ADMIN,
             'password' => '',
             'password_confirmation' => '',
-        ])->assertRedirect(route('users.index'));
+        ])->assertRedirect(route('users.edit', $createdUser));
 
         $this->assertSame(User::ROLE_ADMIN, $createdUser->fresh()->role);
 
@@ -209,7 +209,7 @@ class AuthAndAuthorizationTest extends TestCase
         $this->actingAs($admin)->put(route('categories.update', $category), [
             'name' => 'Ilmu Komputer',
             'description' => 'Diperbarui',
-        ])->assertRedirect(route('categories.index'));
+        ])->assertRedirect(route('categories.edit', $category));
 
         $this->assertSame('Ilmu Komputer', $category->fresh()->name);
 

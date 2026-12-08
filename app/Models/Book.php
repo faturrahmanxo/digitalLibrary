@@ -35,12 +35,15 @@ class Book extends Model
         'volume_label',
         'volume_number',
         'edition',
+        'language',
+        'physical_description',
         'title',
         'author',
         'collection_type',
         'description',
         'synopsis',
         'isbn',
+        'ddc_number',
         'publisher',
         'publication_year',
         'stock_total',
@@ -343,5 +346,20 @@ class Book extends Model
     public function favoritedByUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favorites')->withTimestamps();
+    }
+
+    public function getInitialsAttribute(): string
+    {
+        $cleanTitle = trim(preg_replace('/[^a-zA-Z0-9\s]/', '', $this->title ?? ''));
+        if (empty($cleanTitle)) {
+            return 'BK';
+        }
+
+        $words = preg_split('/\s+/', $cleanTitle, -1, PREG_SPLIT_NO_EMPTY);
+        if (count($words) >= 2) {
+            return strtoupper(mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1));
+        }
+
+        return strtoupper(mb_substr($cleanTitle, 0, min(2, mb_strlen($cleanTitle))));
     }
 }

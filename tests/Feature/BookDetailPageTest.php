@@ -94,7 +94,7 @@ class BookDetailPageTest extends TestCase
             ->assertSee('Deskripsi buku belum tersedia.')
             ->assertSee('aria-label="Sampul novel tidak tersedia untuk Senja di Peron"', false)
             ->assertSee('book-cover-fallback', false)
-            ->assertSee('LT')
+            ->assertSee($book->initials)
             ->assertSee('Belum ada file digital yang dapat diakses untuk buku ini.')
             ->assertDontSee('Simpan Buku')
             ->assertDontSee('Baca Online')

@@ -132,7 +132,7 @@ class UserController extends Controller
         $user->update($payload);
 
         return redirect()
-            ->route('users.index')
+            ->route('users.edit', $user)
             ->with('success', 'Data pengguna berhasil diperbarui.');
     }
 

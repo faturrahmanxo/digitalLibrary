@@ -12,7 +12,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
@@ -26,23 +26,10 @@
             font-family: 'Cormorant Garamond', Georgia, serif;
             letter-spacing: 0.01em;
         }
-        #dashboard-loading-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 3px;
-            width: 0%;
-            background: linear-gradient(90deg, #059669, #10b981, #34d399);
-            box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
-            z-index: 99999;
-            transition: width 0.3s ease, opacity 0.4s ease;
-            pointer-events: none;
-        }
     </style>
 </head>
 <body class="min-h-full bg-canvas text-ink antialiased">
-    <!-- Dashboard Top Progress Loading Indicator -->
-    <div id="dashboard-loading-bar"></div>
+    <x-puslah-preloader />
     @php
         /** @var \App\Models\User|null $authUser */
         $authUser = auth()->user();
@@ -106,9 +93,12 @@
 
         <!-- Sidebar Navigation (FIXED permanently on Desktop, Drawer on Mobile/Tablet) -->
         <aside id="app-sidebar" aria-label="Menu Utama" class="fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-line transform -translate-x-full transition-transform duration-200 ease-in-out lg:translate-x-0 lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:h-screen lg:flex lg:flex-col lg:shrink-0">
-            <div class="h-16 px-5 flex items-center justify-between border-b border-line shrink-0">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-ink font-bold text-lg tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded">
-                    <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-8 w-auto max-w-[140px] shrink-0 object-contain dark:brightness-0 dark:invert">
+            <div class="h-16 px-4 flex items-center justify-between border-b border-line shrink-0">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-ink font-bold text-lg tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded min-w-0">
+                    <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-6 w-auto shrink-0 object-contain dark:brightness-0 dark:invert">
+                    <span class="border-l border-line/80 pl-2 text-[10.5px] font-medium text-text-muted tracking-tight leading-tight truncate">
+                        Perpustakaan Bismillah
+                    </span>
                 </a>
                 <button type="button" id="close-drawer-btn" class="lg:hidden p-2 rounded-lg text-text-muted hover:text-ink hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-focus" aria-label="Tutup menu navigasi">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -165,6 +155,9 @@
                         $isBorrowingsActive = request()->routeIs('borrowings.*');
                         $isPublishersActive = request()->routeIs('publishers.*') || request()->is('publishers*');
                         $isSubmissionsActive = request()->routeIs('book-submissions.*');
+                        $sidebarPendingBorrowingsCount = \App\Models\Borrowing::whereIn('status', [\App\Models\Borrowing::STATUS_PENDING, 'pending'])->count();
+                        $sidebarPendingSubmissionsCount = \App\Models\BookSubmission::where('status', 'pending')->count();
+                        $totalBookManagementBadge = $sidebarPendingBorrowingsCount + $sidebarPendingSubmissionsCount;
                     @endphp
                     <details id="sidebar-book-management" class="group/book-mgr" @if ($isBookManagementActive) open @endif>
                         <summary id="sidebar-book-management-summary" class="list-none group cursor-pointer flex items-center justify-between px-3.5 py-2.5 rounded-control text-sm font-medium transition-all duration-200 ease-out hover:translate-x-1 hover:bg-surface-soft hover:text-ink {{ $isBookManagementActive ? 'bg-sidebar-active/70 text-ink font-semibold' : 'text-text-muted' }}">
@@ -174,13 +167,19 @@
                                 </svg>
                                 <span class="{{ $isBookManagementActive ? 'text-brand-700 dark:text-ink font-semibold' : '' }}">Manajemen Buku</span>
                             </span>
-                            <svg class="w-4 h-4 transition-transform duration-200 group-open/book-mgr:rotate-180 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                            </svg>
+                            <div class="flex items-center gap-2">
+                                @if ($totalBookManagementBadge > 0)
+                                    <span class="px-1.5 py-0.5 rounded-full bg-brand-600 dark:bg-brand-500 text-white font-mono font-bold text-[10px] leading-none shadow-2xs">
+                                        {{ $totalBookManagementBadge }}
+                                    </span>
+                                @endif
+                                <svg class="w-4 h-4 transition-transform duration-200 group-open/book-mgr:rotate-180 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </div>
                         </summary>
-                        <div class="grid transition-[grid-template-rows] duration-300 ease-out" style="grid-template-rows: 1fr">
-                            <div class="overflow-hidden">
-                                <div class="ml-8 mt-1 space-y-1 border-l border-line pl-3">
+                        <div class="sidebar-submenu overflow-hidden">
+                            <div class="ml-8 mt-1 space-y-1 border-l border-line pl-3">
                                     <a href="{{ route('books.index') }}"
                                        class="flex items-center justify-between px-3 py-2 rounded-control text-xs font-medium transition-colors {{ $isBooksActive ? 'bg-sidebar-active text-ink font-semibold shadow-xs' : 'text-text-muted hover:bg-surface-soft hover:text-ink' }}">
                                         <span>Data Buku</span>
@@ -204,7 +203,14 @@
                                     </a>
                                     <a href="{{ route('borrowings.index') }}"
                                        class="flex items-center justify-between px-3 py-2 rounded-control text-xs font-medium transition-colors {{ $isBorrowingsActive ? 'bg-sidebar-active text-ink font-semibold shadow-xs' : 'text-text-muted hover:bg-surface-soft hover:text-ink' }}">
-                                        <span>Peminjaman Buku</span>
+                                        <div class="flex items-center gap-2">
+                                            <span>Peminjaman Buku</span>
+                                            @if ($sidebarPendingBorrowingsCount > 0)
+                                                <span class="px-1.5 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-300 font-mono font-bold text-[10px] leading-none">
+                                                    {{ $sidebarPendingBorrowingsCount }}
+                                                </span>
+                                            @endif
+                                        </div>
                                         @if($isBorrowingsActive)
                                             <svg class="w-2 h-2 fill-current text-brand-600 dark:text-brand-400 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                                         @endif
@@ -219,13 +225,19 @@
 
                                     <a href="{{ route('book-submissions.admin-index') }}"
                                        class="flex items-center justify-between px-3 py-2 rounded-control text-xs font-medium transition-colors {{ $isSubmissionsActive ? 'bg-sidebar-active text-ink font-semibold shadow-xs' : 'text-text-muted hover:bg-surface-soft hover:text-ink' }}">
-                                        <span>Pengajuan Buku</span>
+                                        <div class="flex items-center gap-2">
+                                            <span>Pengajuan Buku</span>
+                                            @if ($sidebarPendingSubmissionsCount > 0)
+                                                <span class="px-1.5 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-300 font-mono font-bold text-[10px] leading-none">
+                                                    {{ $sidebarPendingSubmissionsCount }}
+                                                </span>
+                                            @endif
+                                        </div>
                                         @if($isSubmissionsActive)
                                             <svg class="w-2 h-2 fill-current text-brand-600 dark:text-brand-400 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                                         @endif
                                     </a>
                                 </div>
-                            </div>
                         </div>
                     </details>
 
@@ -248,9 +260,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </summary>
-                        <div class="grid transition-[grid-template-rows] duration-300 ease-out" style="grid-template-rows: 1fr">
-                            <div class="overflow-hidden">
-                                <div class="ml-8 mt-1 space-y-1 border-l border-line pl-3">
+                        <div class="sidebar-submenu overflow-hidden">
+                            <div class="ml-8 mt-1 space-y-1 border-l border-line pl-3">
                                     <a href="{{ route('members.index') }}"
                                        class="flex items-center justify-between px-3 py-2 rounded-control text-xs font-medium transition-colors {{ $isMembersActive ? 'bg-sidebar-active text-ink font-semibold shadow-xs' : 'text-text-muted hover:bg-surface-soft hover:text-ink' }}">
                                         <span>Anggota</span>
@@ -268,7 +279,6 @@
                                         </a>
                                     @endif
                                 </div>
-                            </div>
                         </div>
                     </details>
 
@@ -292,9 +302,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </summary>
-                        <div class="grid transition-[grid-template-rows] duration-300 ease-out" style="grid-template-rows: 1fr">
-                            <div class="overflow-hidden">
-                                <div class="ml-8 mt-1 space-y-1 border-l border-line pl-3">
+                        <div class="sidebar-submenu overflow-hidden">
+                            <div class="ml-8 mt-1 space-y-1 border-l border-line pl-3">
                                     <a href="{{ route('settings.profile') }}"
                                        id="sidebar-account-settings-link"
                                        class="flex items-center justify-between px-3 py-2 rounded-control text-xs font-medium transition-colors {{ $isSettingsProfileActive ? 'bg-sidebar-active text-ink font-semibold shadow-xs' : 'text-text-muted hover:bg-surface-soft hover:text-ink' }}">
@@ -318,7 +327,6 @@
                                         @endif
                                     </a>
                                 </div>
-                            </div>
                         </div>
                     </details>
                 @endif
@@ -327,8 +335,12 @@
             <!-- Sidebar User Profile Card (Refined & Clean Aligned with Logout Button on Right) -->
             <div class="p-3 border-t border-line bg-surface-soft/40 shrink-0 flex items-center justify-between gap-1.5">
                 <a href="{{ route('settings.profile') }}" class="flex items-center gap-2.5 p-1 rounded-xl hover:bg-surface-soft transition-colors group flex-1 min-w-0" title="Buka Pengaturan Akun">
-                    <div class="w-8 h-8 rounded-full bg-brand-600/15 dark:bg-brand-400/20 border border-brand-500/30 text-brand-700 dark:text-brand-400 font-bold text-xs flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
-                        {{ strtoupper(substr($authUser?->name ?? 'U', 0, 2)) }}
+                    <div class="w-8 h-8 rounded-full bg-brand-600/15 dark:bg-brand-400/20 border border-brand-500/30 text-brand-700 dark:text-brand-400 font-bold text-xs flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs overflow-hidden">
+                        @if ($authUser?->profile_photo_path)
+                            <img src="{{ asset('storage/' . $authUser->profile_photo_path) }}" alt="{{ $authUser->name }}" class="w-full h-full object-cover">
+                        @else
+                            {{ strtoupper(substr($authUser?->name ?? 'U', 0, 2)) }}
+                        @endif
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold text-ink truncate leading-tight">{{ $authUser?->name }}</p>
@@ -357,10 +369,12 @@
             <!-- Topbar with Glassmorphism -->
             <header class="h-16 bg-white/75 dark:bg-[#121c17]/80 backdrop-blur-xl backdrop-saturate-150 border-b border-line/70 dark:border-white/10 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30 shadow-xs">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" id="open-drawer-btn" class="lg:hidden p-2 -ml-2 rounded-lg text-text-muted hover:text-ink hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-focus" aria-label="Buka menu" aria-controls="app-sidebar" aria-expanded="false">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        </svg>
+                    <button type="button" id="open-drawer-btn" class="group lg:hidden p-1.5 -ml-1 rounded-lg border border-line/70 dark:border-white/10 bg-white/50 dark:bg-white/5 text-text-muted hover:text-ink hover:bg-surface-soft active:scale-90 transition-all focus-visible:outline-2 focus-visible:outline-focus cursor-pointer" aria-label="Buka menu" aria-controls="app-sidebar" aria-expanded="false">
+                        <span class="relative flex flex-col justify-center items-end w-4 h-4 gap-[3px]" aria-hidden="true">
+                            <span class="block h-[1.75px] w-4 rounded-full bg-current transition-all duration-300 ease-out origin-center group-aria-expanded:translate-y-[4.75px] group-aria-expanded:rotate-45"></span>
+                            <span class="block h-[1.75px] w-2.5 rounded-full bg-current transition-all duration-200 ease-out group-aria-expanded:opacity-0 group-aria-expanded:scale-x-0"></span>
+                            <span class="block h-[1.75px] w-4 rounded-full bg-current transition-all duration-300 ease-out origin-center group-aria-expanded:-translate-y-[4.75px] group-aria-expanded:-rotate-45"></span>
+                        </span>
                     </button>
 
                     @if (isset($breadcrumbs))
@@ -372,38 +386,42 @@
                     @endif
                 </div>
 
-                <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                    <!-- Link to Campus Landing Portal (Kembali ke Beranda via Navbar) -->
-                    <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-brand-200 dark:border-brand-500/30 bg-brand-50/80 dark:bg-brand-900/30 backdrop-blur-sm text-xs font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-brand-800/40 transition-colors font-sans shadow-2xs" title="Kembali ke Beranda Puslah">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Link to Campus Landing Portal -->
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-brand-200 dark:border-brand-500/30 bg-brand-50/80 dark:bg-brand-900/30 backdrop-blur-sm text-[11px] font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-brand-800/40 transition-colors font-sans shadow-2xs" title="Kembali ke Beranda Puslah">
                         <span>Beranda</span>
                     </a>
 
-                    <!-- Dark / Light Mode Toggle Button with Smooth Rotational Flipping Animation -->
-                    <button type="button" id="theme-toggle-btn" class="p-2.5 rounded-control border border-line/70 dark:border-white/10 bg-white/50 dark:bg-white/5 backdrop-blur-md text-text-muted hover:text-ink hover:bg-surface-soft active:scale-90 transition-all cursor-pointer overflow-hidden shadow-2xs" aria-label="Ganti mode gelap/terang" title="Ganti mode gelap/terang">
-                        <div class="relative w-4.5 h-4.5 flex items-center justify-center">
-                            <svg class="w-4 h-4 text-amber-400 absolute transition-all duration-400 ease-out transform dark:rotate-0 dark:scale-100 dark:opacity-100 -rotate-90 scale-0 opacity-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <!-- Dark / Light Mode Toggle Button -->
+                    <button type="button" id="theme-toggle-btn" class="p-1.5 rounded-lg border border-line/70 dark:border-white/10 bg-white/50 dark:bg-white/5 backdrop-blur-md text-text-muted hover:text-ink hover:bg-surface-soft active:scale-90 transition-all cursor-pointer overflow-hidden shadow-2xs" aria-label="Ganti mode gelap/terang" title="Ganti mode gelap/terang">
+                        <div class="relative w-4 h-4 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5 text-amber-400 absolute transition-all duration-400 ease-out transform dark:rotate-0 dark:scale-100 dark:opacity-100 -rotate-90 scale-0 opacity-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
-                            <svg class="w-4 h-4 text-ink absolute transition-all duration-400 ease-out transform dark:rotate-90 dark:scale-0 dark:opacity-0 rotate-0 scale-100 opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="w-3.5 h-3.5 text-ink absolute transition-all duration-400 ease-out transform dark:rotate-90 dark:scale-0 dark:opacity-0 rotate-0 scale-100 opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                             </svg>
                         </div>
                     </button>
 
-                    <!-- Topbar User Profile Card (Concise Admin / Petugas Label) -->
-                    <a href="{{ route('settings.profile') }}" class="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-line/70 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-md hover:bg-surface-soft hover:border-brand-300 dark:hover:border-brand-500/30 transition-all text-left group shadow-2xs" title="Buka Pengaturan Akun">
-                        <div class="w-7 h-7 rounded-full bg-brand-600/10 dark:bg-brand-400/15 border border-brand-500/25 text-brand-700 dark:text-brand-300 font-bold text-xs flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                            {{ strtoupper(substr($authUser?->name ?? 'U', 0, 2)) }}
+                    <!-- Topbar User Profile Card -->
+                    <a href="{{ route('settings.profile') }}" class="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg border border-line/70 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-md hover:bg-surface-soft hover:border-brand-300 dark:hover:border-brand-500/30 transition-all text-left group shadow-2xs" title="Buka Pengaturan Akun">
+                        <div class="w-6 h-6 rounded-full bg-brand-600/10 dark:bg-brand-400/15 border border-brand-500/25 text-brand-700 dark:text-brand-300 font-bold text-[10px] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform overflow-hidden">
+                            @if ($authUser?->profile_photo_path)
+                                <img src="{{ asset('storage/' . $authUser->profile_photo_path) }}" alt="{{ $authUser->name }}" class="w-full h-full object-cover">
+                            @else
+                                {{ strtoupper(substr($authUser?->name ?? 'U', 0, 2)) }}
+                            @endif
                         </div>
-                        <span class="text-xs font-bold text-ink pr-1">
+                        <span class="text-[11px] font-bold text-ink pr-0.5">
                             {{ $authUser?->isAdmin() ? 'Admin' : ($authUser?->isPetugas() ? 'Petugas' : $authUser?->role_label) }}
                         </span>
                     </a>
                 </div>
             </header>
 
-            <!-- Page Content with Fluid Fade-In Animation -->
-            <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-fade-in-up">
+            <!-- Page Content -->
+            <main id="dashboard-main-content" class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
                 <!-- Flash Success Notice -->
                 @if (session('success'))
                     <div role="status" aria-live="polite" class="mb-6 rounded-card border border-success-fg/20 bg-success-bg p-4 text-success-fg flex items-start justify-between gap-3 animate-fade-in-up shadow-xs">
@@ -433,23 +451,30 @@
         </div>
     </div>
 
-    <!-- Reusable Archive Confirmation Dialog -->
-    <div id="archive-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="archive-modal-title" aria-describedby="archive-modal-desc" class="modal-animated fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs transition-opacity duration-200">
-        <div class="modal-content-box bg-surface rounded-2xl border border-line shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div>
-                <h2 id="archive-modal-title" class="text-lg font-bold text-ink">Arsipkan Data?</h2>
-                <p id="archive-modal-desc" class="mt-1 text-sm text-text-muted">
-                    Data yang diarsipkan tidak akan muncul pada daftar aktif, namun riwayat transaksi peminjaman tetap dipertahankan.
-                </p>
+    <!-- Reusable Archive Confirmation Dialog (Compact & Modern) -->
+    <div id="archive-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="archive-modal-title" aria-describedby="archive-modal-desc" class="modal-animated fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs transition-opacity duration-200">
+        <div class="modal-content-box bg-surface rounded-2xl border border-line shadow-2xl max-w-sm w-full p-5 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h2 id="archive-modal-title" class="text-sm font-bold text-ink leading-snug">Arsipkan Data?</h2>
+                    <p id="archive-modal-desc" class="mt-1 text-xs text-text-muted leading-relaxed">
+                        Data yang diarsipkan tidak akan muncul di daftar aktif, namun riwayat peminjaman tetap tersimpan.
+                    </p>
+                </div>
             </div>
-            <form id="archive-modal-form" method="POST" action="" class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <form id="archive-modal-form" method="POST" action="" class="flex items-center justify-end gap-2 pt-3 border-t border-line/70">
                 @csrf
                 @method('DELETE')
-                <button type="button" id="archive-modal-cancel" class="min-h-11 px-4 py-2 rounded-control border border-line bg-surface text-sm font-semibold text-ink hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                <button type="button" id="archive-modal-cancel" class="min-h-9 px-3.5 py-1.5 rounded-xl bg-transparent border border-line text-xs font-semibold text-ink hover:border-brand-500 dark:hover:border-brand-400 hover:shadow-[0_0_10px_rgba(80,123,92,0.25)] transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                     Batal
                 </button>
-                <button type="submit" id="archive-modal-submit" class="min-h-11 px-4 py-2 rounded-control bg-danger-fg text-white text-sm font-semibold hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                    Arsipkan
+                <button type="submit" id="archive-modal-submit" class="min-h-9 px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition-all duration-200 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                    Ya, Arsipkan
                 </button>
             </form>
         </div>
@@ -562,52 +587,64 @@
                 firstInvalidInput.focus();
             }
 
-            // Dashboard Top Loading Bar Animation (Prolonged smooth progress)
-            const loaderBar = document.getElementById('dashboard-loading-bar');
-            if (loaderBar) {
-                loaderBar.style.opacity = '1';
-                loaderBar.style.width = '35%';
-                setTimeout(() => {
-                    loaderBar.style.width = '75%';
-                }, 400);
-                setTimeout(() => {
-                    loaderBar.style.width = '100%';
-                }, 1000);
-                setTimeout(() => {
-                    loaderBar.style.opacity = '0';
-                    setTimeout(() => {
-                        loaderBar.style.width = '0%';
-                    }, 500);
-                }, 1600);
+            // Smooth Sidebar Dropdown Navigation (Admin & Petugas)
+            document.querySelectorAll('#sidebar-book-management, #sidebar-user-management, #sidebar-account-settings').forEach(details => {
+                const summary = details.querySelector('summary');
+                const contentWrapper = details.querySelector('.sidebar-submenu');
+                if (!summary || !contentWrapper) return;
 
-                document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"]):not([href^="javascript:"])').forEach(link => {
-                    link.addEventListener('click', function(e) {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                        if (this.getAttribute('download')) return;
-                        loaderBar.style.opacity = '1';
-                        loaderBar.style.width = '35%';
-                        setTimeout(() => {
-                            if (loaderBar.style.opacity === '1') loaderBar.style.width = '75%';
-                        }, 300);
-                        setTimeout(() => {
-                            if (loaderBar.style.opacity === '1') loaderBar.style.width = '90%';
-                        }, 800);
-                    });
-                });
+                let isAnimating = false;
 
-                document.querySelectorAll('form').forEach(form => {
-                    form.addEventListener('submit', function() {
-                        loaderBar.style.opacity = '1';
-                        loaderBar.style.width = '45%';
+                summary.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (isAnimating) return;
+                    isAnimating = true;
+
+                    if (details.open) {
+                        const startHeight = contentWrapper.scrollHeight;
+                        contentWrapper.style.height = startHeight + 'px';
+                        contentWrapper.style.opacity = '1';
+                        contentWrapper.style.transition = 'height 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease';
+
+                        // Force reflow
+                        contentWrapper.offsetHeight;
+
+                        requestAnimationFrame(() => {
+                            contentWrapper.style.height = '0px';
+                            contentWrapper.style.opacity = '0';
+                        });
+
                         setTimeout(() => {
-                            if (loaderBar.style.opacity === '1') loaderBar.style.width = '80%';
-                        }, 300);
+                            details.removeAttribute('open');
+                            contentWrapper.style.height = '';
+                            contentWrapper.style.opacity = '';
+                            contentWrapper.style.transition = '';
+                            isAnimating = false;
+                        }, 270);
+                    } else {
+                        details.setAttribute('open', '');
+                        const targetHeight = contentWrapper.scrollHeight;
+                        contentWrapper.style.height = '0px';
+                        contentWrapper.style.opacity = '0';
+                        contentWrapper.style.transition = 'height 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease';
+
+                        // Force reflow
+                        contentWrapper.offsetHeight;
+
+                        requestAnimationFrame(() => {
+                            contentWrapper.style.height = targetHeight + 'px';
+                            contentWrapper.style.opacity = '1';
+                        });
+
                         setTimeout(() => {
-                            if (loaderBar.style.opacity === '1') loaderBar.style.width = '92%';
-                        }, 800);
-                    });
+                            contentWrapper.style.height = '';
+                            contentWrapper.style.opacity = '';
+                            contentWrapper.style.transition = '';
+                            isAnimating = false;
+                        }, 290);
+                    }
                 });
-            }
+            });
         });
     </script>
     <x-cover-preview-modal />

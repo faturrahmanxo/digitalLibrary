@@ -155,7 +155,7 @@ class ExampleTest extends TestCase
         $loginResponse = $this->get(route('login'));
         $loginResponse->assertOk()
             ->assertSee('id="theme-toggle-btn"', false)
-            ->assertSee('Belum memiliki akun Litera?')
+            ->assertSee('Belum memiliki akun Puslah?')
             ->assertDontSee('kampus')
             ->assertDontSee('akademika')
             ->assertDontSee('sivitas');

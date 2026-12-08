@@ -71,7 +71,7 @@ class DigitalBorrowingTest extends TestCase
         $this->actingAs($member)->get(route('books.show', $book))
             ->assertOk()
             ->assertSee('Baca Online')
-            ->assertSee('Download E-book')
+            ->assertSee('Unduh E-book')
             ->assertSee('08 Mar 2025');
 
         $readResponse = $this->actingAs($member)->get(route('books.read', $book))
@@ -218,7 +218,7 @@ class DigitalBorrowingTest extends TestCase
                 'digital_lending_allowed' => 1,
                 'is_published' => 1,
             ])
-            ->assertRedirect(route('books.volumes.index', $book));
+            ->assertRedirect(route('books.volumes.edit', [$book, $volumeOne]));
         $volumeOne->refresh();
         $this->assertSame('Judul Diperbarui', $volumeOne->title);
         $this->assertSame(2, $volumeOne->digital_license_count);
@@ -241,7 +241,7 @@ class DigitalBorrowingTest extends TestCase
         $this->actingAs($member)->get(route('books.show', $book))
             ->assertOk()
             ->assertSee('Volume 1')
-            ->assertSee('Download Volume')
+            ->assertSee('Unduh Volume')
             ->assertDontSee('Baca Online');
 
         $volumeDownload = $this->actingAs($member)

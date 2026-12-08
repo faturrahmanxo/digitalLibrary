@@ -96,7 +96,7 @@ class CategoryController extends Controller
         $category->update($request->validated());
 
         return redirect()
-            ->route('categories.index')
+            ->route('categories.edit', $category)
             ->with('success', 'Kategori berhasil diperbarui.');
     }
 

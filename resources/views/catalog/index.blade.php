@@ -67,27 +67,6 @@
 </head>
 <body class="min-h-full bg-canvas text-ink antialiased flex flex-col font-sans">
 
-    <!-- Literary Preloader Screen -->
-    <div id="catalog-preloader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-canvas transition-opacity duration-500 ease-out pointer-events-auto">
-        <script>
-            if (sessionStorage.getItem('puslah_intro_visited')) {
-                var p = document.getElementById('catalog-preloader');
-                if (p) p.style.display = 'none';
-            }
-        </script>
-        <div class="relative flex flex-col items-center">
-            <div class="relative w-20 h-20 mb-4 flex items-center justify-center">
-                <div class="absolute inset-0 rounded-2xl bg-brand-500/10 dark:bg-brand-400/10 animate-ping"></div>
-                <img src="{{ asset('images/favicon.png') }}" alt="Puslah" class="w-16 h-16 object-contain relative z-10 transition-transform duration-300">
-            </div>
-            <h2 class="font-serif text-2xl font-bold tracking-wider text-ink mb-1.5">Puslah</h2>
-            <p class="text-xs tracking-widest uppercase text-ink-muted mb-4 font-mono">Memuat Katalog...</p>
-            <div class="w-36 h-1 bg-surface-soft border border-line rounded-full overflow-hidden relative">
-                <div class="absolute inset-y-0 w-2/3 bg-gradient-to-r from-brand-600 via-brand-400 to-brand-600 dark:from-brand-500 dark:via-emerald-300 dark:to-brand-500 rounded-full animate-progress-slide"></div>
-            </div>
-        </div>
-    </div>
-
     <!-- Public Multi-Genre Litera Navigation Bar -->
     <x-navbar-public />
 
@@ -238,14 +217,14 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Penerbit -->
+                        <!-- Penulis -->
                         <div>
-                            <label class="block text-xs font-semibold text-text-muted mb-1.5">Penerbit</label>
+                            <label class="block text-xs font-semibold text-text-muted mb-1.5">Penulis</label>
                             <input
                                 type="text"
-                                name="publisher"
-                                value="{{ $publisher }}"
-                                placeholder="Nama penerbit..."
+                                name="author"
+                                value="{{ $author }}"
+                                placeholder="Nama penulis..."
                                 class="w-full min-h-11 px-3.5 py-2.5 rounded-control border border-line bg-surface text-ink text-xs sm:text-sm placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-600 dark:focus:ring-brand-400"
                             >
                         </div>
@@ -348,12 +327,12 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-text-muted mb-1.5">Pengarang / Penerbit</label>
+                            <label class="block text-xs font-semibold text-text-muted mb-1.5">Penulis</label>
                             <input
                                 type="text"
                                 name="author"
                                 value="{{ $author }}"
-                                placeholder="Nama pengarang..."
+                                placeholder="Nama penulis..."
                                 class="w-full min-h-11 px-3.5 py-2.5 rounded-control border border-line bg-surface text-ink text-xs sm:text-sm placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-600 dark:focus:ring-brand-400"
                             >
                         </div>
@@ -514,38 +493,6 @@
                 });
             }
         });
-        // Dismiss Catalog Preloader with Prolonged Smooth Branding Experience (First Session Visit Only)
-        (function() {
-            const preloader = document.getElementById('catalog-preloader');
-            if (preloader) {
-                if (sessionStorage.getItem('puslah_intro_visited')) {
-                    if (preloader.parentNode) preloader.parentNode.removeChild(preloader);
-                    return;
-                }
-                sessionStorage.setItem('puslah_intro_visited', 'true');
-
-                const startTime = Date.now();
-                const minDisplayTime = 1800; // 1.8 seconds minimum display duration
-
-                const hidePreloader = () => {
-                    const elapsed = Date.now() - startTime;
-                    const delay = Math.max(0, minDisplayTime - elapsed);
-                    setTimeout(() => {
-                        preloader.classList.add('opacity-0', 'pointer-events-none');
-                        setTimeout(() => {
-                            if (preloader.parentNode) preloader.parentNode.removeChild(preloader);
-                        }, 550);
-                    }, delay);
-                };
-
-                if (document.readyState === 'complete') {
-                    hidePreloader();
-                } else {
-                    window.addEventListener('load', hidePreloader, { once: true });
-                    setTimeout(hidePreloader, 4000);
-                }
-            }
-        })();
     </script>
     @stack('scripts')
 </body>

@@ -86,7 +86,7 @@ class PublisherController extends Controller
         $publisher->update($request->validated());
 
         return redirect()
-            ->route('publishers.index')
+            ->route('publishers.edit', $publisher)
             ->with('success', 'Data penerbit berhasil diperbarui.');
     }
 

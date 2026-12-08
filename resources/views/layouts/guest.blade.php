@@ -28,6 +28,7 @@
     </style>
 </head>
 <body class="min-h-screen w-full bg-canvas text-ink antialiased p-0 m-0 overflow-x-hidden selection:bg-brand-500 selection:text-white transition-colors duration-300 flex flex-col">
+    <x-puslah-preloader />
     <!-- Dark / Light Mode Toggle Button in Guest/Login Layout with Expanding Ripple -->
     <div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50">
         <button type="button" id="theme-toggle-btn" class="p-2.5 rounded-full border border-line bg-surface/90 backdrop-blur-md text-text-muted hover:text-ink active:scale-90 transition-all shadow-lg cursor-pointer overflow-hidden" aria-label="Ganti mode gelap/terang" title="Ganti mode gelap/terang">

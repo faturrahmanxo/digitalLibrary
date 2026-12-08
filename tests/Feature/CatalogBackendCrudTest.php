@@ -47,7 +47,7 @@ class CatalogBackendCrudTest extends TestCase
             'name' => 'Rak Teknologi & Digital',
             'location' => 'Sayap Barat Lantai 2',
         ]);
-        $updateResponse->assertRedirect(route('shelves.index'));
+        $updateResponse->assertRedirect(route('shelves.edit', $shelf));
         $this->assertSame('Rak Teknologi & Digital', $shelf->fresh()->name);
     }
 
@@ -118,7 +118,7 @@ class CatalogBackendCrudTest extends TestCase
             'name' => 'Penerbit Erlangga Mahameru',
             'city' => 'Jakarta Barat',
             'website' => 'https://erlangga.co.id',
-        ])->assertRedirect(route('publishers.index'));
+        ])->assertRedirect(route('publishers.edit', $publisher));
         $this->assertSame('Penerbit Erlangga Mahameru', $publisher->fresh()->name);
 
         // Attach book to publisher -> safe delete prevents destructive deletion

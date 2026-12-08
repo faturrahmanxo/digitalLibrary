@@ -53,6 +53,7 @@ class UpdateBookRequest extends FormRequest
         $normalized = [
             'title' => trim((string) $this->input('title')),
             'author' => trim((string) $this->input('author')),
+            'category_id' => $this->filled('category_id') ? (int) $this->input('category_id') : $book->category_id,
             'collection_type' => $collectionType,
             'isbn' => $this->filled('isbn') ? trim((string) $this->input('isbn')) : null,
             'publisher' => $publisherName,
@@ -62,6 +63,7 @@ class UpdateBookRequest extends FormRequest
             'volume_label' => $this->filled('volume_label') ? trim((string) $this->input('volume_label')) : null,
             'volume_number' => $this->filled('volume_number') ? (int) $this->input('volume_number') : null,
             'edition' => $this->filled('edition') ? trim((string) $this->input('edition')) : null,
+            'language' => $this->filled('language') ? strtoupper(trim((string) $this->input('language'))) : null,
             'status' => $this->filled('status') ? trim((string) $this->input('status')) : ($book->status ?? 'active'),
         ];
 
@@ -77,10 +79,23 @@ class UpdateBookRequest extends FormRequest
             if ($this->has('stock_total') || $this->has('total_copies')) {
                 $normalized['stock_total'] = $this->input('stock_total') ?? $this->input('total_copies') ?? $book->stock_total;
             }
+            $normalized['shelf_id'] = $this->filled('shelf_id') ? (int) $this->input('shelf_id') : null;
+            $normalized['read_url'] = null;
+            $normalized['download_url'] = null;
+            $this->request->remove('read_url');
+            $this->request->remove('download_url');
+            $this->request->remove('digital_file');
+        } else {
+            $normalized['shelf_id'] = null;
+            $this->request->remove('shelf_id');
+            $normalized['read_url'] = $this->filled('read_url') ? trim((string) $this->input('read_url')) : null;
+            $normalized['download_url'] = $this->filled('download_url') ? trim((string) $this->input('download_url')) : null;
         }
 
         if (! $this->exists('publication_year') && $book?->publication_year) {
             $normalized['publication_year'] = $book->publication_year;
+        } elseif (! $this->filled('publication_year')) {
+            $normalized['publication_year'] = $book?->publication_year ?: (int) date('Y');
         }
 
         $this->merge($normalized);
@@ -101,6 +116,7 @@ class UpdateBookRequest extends FormRequest
             'collection_type' => ['required', 'string', 'in:physical,ebook,novel,e-book'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
             'isbn' => ['nullable', 'string', 'max:50', new ValidIsbn],
+            'ddc_number' => ['nullable', 'string', 'max:100'],
             'publisher' => ['nullable', 'string', 'max:255'],
             'publisher_id' => ['nullable', 'integer', Rule::exists('publishers', 'id')],
             'publication_year' => ['required', 'integer', 'min:1000', 'max:2100'],
@@ -109,6 +125,8 @@ class UpdateBookRequest extends FormRequest
             'volume_label' => ['nullable', 'string', 'max:100'],
             'volume_number' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'edition' => ['nullable', 'string', 'max:100'],
+            'language' => ['nullable', 'string', 'in:IND,ENG'],
+            'physical_description' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:20000'],
             'synopsis' => ['nullable', 'string', 'max:20000'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],

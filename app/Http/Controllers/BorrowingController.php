@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BorrowingController extends Controller
 {
@@ -181,21 +182,35 @@ class BorrowingController extends Controller
             }
 
             $requestKey = (string) ($request->input('request_key') ?: Str::uuid());
+            $borrowCategory = (string) $request->input('borrow_category', Borrowing::CATEGORY_STANDARD);
+            $requestedDurationDays = $borrowCategory === Borrowing::CATEGORY_SPECIAL
+                ? (int) $request->input('requested_duration_days', 14)
+                : 7;
+            $specialReason = $borrowCategory === Borrowing::CATEGORY_SPECIAL
+                ? trim((string) $request->input('special_reason', ''))
+                : null;
 
             try {
                 $borrowing = $borrowingService->requestBorrow(
                     user: $user,
                     bookId: $book->id,
                     requestKey: $requestKey,
-                    notes: $request->input('notes')
+                    notes: $request->input('notes') ?: $specialReason,
+                    borrowCategory: $borrowCategory,
+                    requestedDurationDays: $requestedDurationDays,
+                    specialReason: $specialReason,
                 );
             } catch (ValidationException $e) {
                 return back()->withErrors($e->errors())->withInput();
             }
 
+            $labelJenis = $borrowCategory === Borrowing::CATEGORY_SPECIAL
+                ? "peminjaman khusus ({$requestedDurationDays} hari)"
+                : 'peminjaman standar (7 hari)';
+
             return redirect()
                 ->route('books.show', $book)
-                ->with('success', "Pengajuan peminjaman untuk buku \"{$book->title}\" berhasil dikirim dan menunggu persetujuan petugas.");
+                ->with('success', "Pengajuan {$labelJenis} untuk buku \"{$book->title}\" berhasil dikirim dan menunggu persetujuan petugas.");
         }
 
         // Walk-in direct borrow by Staff/Admin
@@ -264,8 +279,9 @@ class BorrowingController extends Controller
             return back()->withErrors($e->errors());
         }
 
-        return redirect()
-            ->route('borrowings.show', $borrowing)
+        $redirectUrl = $request->input('redirect_to') ?: route('borrowings.show', $borrowing);
+
+        return redirect($redirectUrl)
             ->with('success', 'Pengajuan peminjaman berhasil disetujui. 1 eksemplar buku telah direservasi untuk peminjam.');
     }
 
@@ -273,7 +289,9 @@ class BorrowingController extends Controller
     {
         Gate::authorize('handover', $borrowing);
 
-        $durationDays = (int) ($request->input('duration_days') ?: 7);
+        $durationDays = $request->filled('duration_days')
+            ? (int) $request->input('duration_days')
+            : ($borrowing->requested_duration_days ?: 7);
 
         try {
             $borrowingService->handover($borrowing, $request->user(), $durationDays);
@@ -281,8 +299,9 @@ class BorrowingController extends Controller
             return back()->withErrors($e->errors());
         }
 
-        return redirect()
-            ->route('borrowings.show', $borrowing)
+        $redirectUrl = $request->input('redirect_to') ?: route('borrowings.show', $borrowing);
+
+        return redirect($redirectUrl)
             ->with('success', "Buku telah diserahkan kepada peminjam. Masa peminjaman aktif selama {$durationDays} hari kalender.");
     }
 
@@ -298,8 +317,9 @@ class BorrowingController extends Controller
             return back()->withErrors($e->errors());
         }
 
-        return redirect()
-            ->route('borrowings.show', $borrowing)
+        $redirectUrl = $request->input('redirect_to') ?: route('borrowings.show', $borrowing);
+
+        return redirect($redirectUrl)
             ->with('success', 'Pengajuan peminjaman berhasil ditolak.');
     }
 
@@ -315,8 +335,9 @@ class BorrowingController extends Controller
             return back()->withErrors($e->errors());
         }
 
-        return redirect()
-            ->route('borrowings.show', $borrowing)
+        $redirectUrl = $request->input('redirect_to') ?: route('borrowings.show', $borrowing);
+
+        return redirect($redirectUrl)
             ->with('success', 'Transaksi peminjaman berhasil dibatalkan.');
     }
 
@@ -334,8 +355,149 @@ class BorrowingController extends Controller
             ? 'Akses digital berhasil dikembalikan. Kuota lisensi tersedia kembali.'
             : 'Semua buku pada transaksi ini berhasil dikembalikan. Stok tersedia telah dipulihkan.';
 
-        return redirect()
-            ->route('borrowings.show', $borrowing)
+        $redirectUrl = $request->input('redirect_to') ?: route('borrowings.show', $borrowing);
+
+        return redirect($redirectUrl)
             ->with('success', $message);
+    }
+
+    public function bulkReturn(Request $request, BorrowingService $borrowingService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'borrowing_ids' => ['required', 'array', 'min:1'],
+            'borrowing_ids.*' => ['required', 'integer', 'exists:borrowings,id'],
+        ]);
+
+        $count = 0;
+        foreach ($validated['borrowing_ids'] as $borrowingId) {
+            $borrowing = Borrowing::find($borrowingId);
+            if ($borrowing && $borrowing->status === Borrowing::STATUS_BORROWED) {
+                Gate::authorize('return', $borrowing);
+                try {
+                    $borrowingService->returnBorrowing($borrowing, $request->user());
+                    $count++;
+                } catch (ValidationException $e) {
+                    // skip or continue
+                }
+            }
+        }
+
+        return redirect()
+            ->route('borrowings.index')
+            ->with('success', "Berhasil memproses pengembalian untuk {$count} transaksi peminjaman sekaligus. Stok buku telah dipulihkan.");
+    }
+
+    public function requestExtension(Request $request, Borrowing $borrowing, BorrowingService $borrowingService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'extension_days' => ['required', 'integer', 'min:1', 'max:14'],
+            'extension_reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $borrowingService->requestExtension(
+                $borrowing,
+                $request->user(),
+                (int) $validated['extension_days'],
+                $validated['extension_reason'] ?? null,
+            );
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        }
+
+        return back()->with('success', "Pengajuan perpanjangan +{$validated['extension_days']} hari berhasil dikirim dan menunggu persetujuan petugas.");
+    }
+
+    public function approveExtension(Request $request, Borrowing $borrowing, BorrowingService $borrowingService): RedirectResponse
+    {
+        abort_unless($request->user()?->isAdmin() || $request->user()?->isPetugas(), 403);
+
+        try {
+            $updated = $borrowingService->approveExtension($borrowing, $request->user());
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        }
+
+        return redirect($request->input('redirect_to') ?: route('borrowings.index'))
+            ->with('success', "Perpanjangan peminjaman {$updated->transaction_code} disetujui. Jatuh tempo baru: {$updated->due_date?->format('d M Y')}.");
+    }
+
+    public function rejectExtension(Request $request, Borrowing $borrowing, BorrowingService $borrowingService): RedirectResponse
+    {
+        abort_unless($request->user()?->isAdmin() || $request->user()?->isPetugas(), 403);
+
+        try {
+            $updated = $borrowingService->rejectExtension($borrowing, $request->user());
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        }
+
+        return redirect($request->input('redirect_to') ?: route('borrowings.index'))
+            ->with('success', "Pengajuan perpanjangan untuk {$updated->transaction_code} telah ditolak.");
+    }
+
+    public function exportExcel(Request $request): StreamedResponse
+    {
+        abort_unless($request->user()?->isAdmin() || $request->user()?->isPetugas(), 403);
+
+        $borrowings = $this->filteredExportQuery($request)->get();
+        $filename = 'laporan-peminjaman-puslah-' . now('Asia/Jakarta')->format('Y-m-d_His') . '.xls';
+
+        $html = view('borrowings.report-excel', [
+            'borrowings' => $borrowings,
+            'generatedAt' => now('Asia/Jakarta'),
+            'generatedBy' => $request->user()?->name ?? 'Petugas',
+            'statusFilter' => trim((string) $request->query('status', '')),
+            'search' => trim((string) $request->query('q', '')),
+        ])->render();
+
+        return response()->streamDownload(function () use ($html) {
+            echo "\xEF\xBB\xBF" . $html;
+        }, $filename, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+        ]);
+    }
+
+    public function exportPdf(Request $request): View
+    {
+        abort_unless($request->user()?->isAdmin() || $request->user()?->isPetugas(), 403);
+
+        $borrowings = $this->filteredExportQuery($request)->get();
+
+        return view('borrowings.report-pdf', [
+            'borrowings' => $borrowings,
+            'generatedAt' => now('Asia/Jakarta'),
+            'generatedBy' => $request->user()?->name ?? 'Petugas',
+            'statusFilter' => trim((string) $request->query('status', '')),
+            'search' => trim((string) $request->query('q', '')),
+        ]);
+    }
+
+    private function filteredExportQuery(Request $request)
+    {
+        $search = trim((string) $request->query('q', ''));
+        $statusFilter = trim((string) $request->query('status', ''));
+        $memberFilter = $request->query('member_id');
+
+        return Borrowing::query()
+            ->with(['member', 'staff', 'approver', 'book', 'items.book'])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('transaction_code', 'like', "%{$search}%")
+                        ->orWhere('member_name_snapshot', 'like', "%{$search}%")
+                        ->orWhereHas('member', fn ($m) => $m->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('items', fn ($i) => $i->where('book_title_snapshot', 'like', "%{$search}%"));
+                });
+            })
+            ->when($statusFilter !== '', function ($query) use ($statusFilter) {
+                if ($statusFilter === 'overdue') {
+                    $query->where('status', Borrowing::STATUS_BORROWED)
+                        ->whereDate('due_date', '<', now('Asia/Jakarta')->toDateString());
+                } else {
+                    $query->where('status', $statusFilter);
+                }
+            })
+            ->when(filled($memberFilter), fn ($query) => $query->where('member_id', (int) $memberFilter))
+            ->latest('id');
     }
 }

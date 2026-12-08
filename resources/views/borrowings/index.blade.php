@@ -19,8 +19,8 @@
     @endphp
 
     <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+        <div class="min-w-0">
             <h1 class="text-2xl sm:text-[28px] font-bold text-ink leading-tight">
                 {{ $isAnggota ? 'Riwayat Peminjaman Saya' : 'Peminjaman Buku' }}
             </h1>
@@ -30,16 +30,37 @@
         </div>
 
         @if (! $isAnggota)
-            <div class="flex items-center gap-2.5">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2 shrink-0 w-full lg:w-auto">
+                <a
+                    href="{{ route('borrowings.export.excel', request()->query()) }}"
+                    class="min-h-9 inline-flex items-center justify-center gap-1.5 rounded-control bg-transparent border border-line px-3 py-2 text-xs font-semibold text-ink hover:border-brand-500 dark:hover:border-brand-400 hover:shadow-[0_0_12px_rgba(80,123,92,0.35)] dark:hover:shadow-[0_0_12px_rgba(168,201,163,0.3)] transition-all duration-200 whitespace-nowrap"
+                    title="Unduh laporan dalam format Excel (.xls)"
+                >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Export Excel</span>
+                </a>
+                <a
+                    href="{{ route('borrowings.export.pdf', request()->query()) }}"
+                    target="_blank"
+                    class="min-h-9 inline-flex items-center justify-center gap-1.5 rounded-control bg-transparent border border-line px-3 py-2 text-xs font-semibold text-ink hover:border-brand-500 dark:hover:border-brand-400 hover:shadow-[0_0_12px_rgba(80,123,92,0.35)] dark:hover:shadow-[0_0_12px_rgba(168,201,163,0.3)] transition-all duration-200 whitespace-nowrap"
+                    title="Buka tampilan cetak / simpan PDF"
+                >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>Export PDF</span>
+                </a>
                 <button
                     type="button"
                     id="btn-open-direct-borrow-modal"
-                    class="min-h-11 inline-flex items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors shadow-xs cursor-pointer"
+                    class="col-span-2 sm:col-span-1 min-h-9 inline-flex items-center justify-center gap-1.5 rounded-control bg-transparent border border-line px-3 py-2 text-xs font-semibold text-ink hover:border-brand-500 dark:hover:border-brand-400 hover:shadow-[0_0_12px_rgba(80,123,92,0.35)] dark:hover:shadow-[0_0_12px_rgba(168,201,163,0.3)] transition-all duration-200 cursor-pointer whitespace-nowrap"
                 >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                     </svg>
-                    <span>Peminjaman Langsung (Walk-in)</span>
+                    <span>Peminjaman Langsung</span>
                 </button>
             </div>
         @endif
@@ -122,6 +143,34 @@
     <!-- ======================================================== -->
     <!-- 18. AUTHORITATIVE BORROWING MANAGEMENT TABLE (STAFF)     -->
     <!-- ======================================================== -->
+    @if (! $isAnggota)
+        <!-- Bulk Return Action Bar -->
+        <div id="bulk-return-bar" class="hidden mb-4 p-4 rounded-card bg-brand-500/10 border border-brand-500/30 flex items-center justify-between gap-4 transition-all shadow-sm">
+            <div class="flex items-center gap-3">
+                <span id="bulk-count-badge" class="inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-brand-600 text-white font-bold text-xs">
+                    0
+                </span>
+                <span class="text-xs font-semibold text-ink">
+                    transaksi peminjaman aktif dipilih untuk pengembalian massal
+                </span>
+            </div>
+            <form id="bulk-return-form" method="POST" action="{{ route('borrowings.bulk-return') }}" class="flex items-center gap-2">
+                @csrf
+                <div id="bulk-hidden-inputs"></div>
+                <button
+                    type="submit"
+                    id="btn-submit-bulk-return"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-control bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span>Kembalikan Terpilih Sekaligus</span>
+                </button>
+            </form>
+        </div>
+    @endif
+
     <div class="bg-surface rounded-card border border-line overflow-hidden shadow-xs mb-6">
         @if ($borrowings->isEmpty())
             <div class="p-12 text-center">
@@ -143,6 +192,11 @@
                 <table class="w-full min-w-[1000px] text-left border-collapse">
                     <thead>
                         <tr class="bg-surface-soft border-b border-line text-xs font-semibold text-text-muted">
+                            @if (! $isAnggota)
+                                <th scope="col" class="py-3.5 px-4 w-10 text-center">
+                                    <input type="checkbox" id="check-all-loans" class="rounded border-line text-brand-600 focus:ring-brand-500 cursor-pointer" title="Pilih Semua">
+                                </th>
+                            @endif
                             <th scope="col" class="py-3.5 px-4 whitespace-nowrap">Kode Transaksi</th>
                             <th scope="col" class="py-3.5 px-4 min-w-[180px]">Anggota</th>
                             <th scope="col" class="py-3.5 px-4 min-w-[200px]">Judul Buku</th>
@@ -178,13 +232,26 @@
                                 $memberCode = $loan->member?->member_code ?? null;
                             @endphp
                             <tr class="hover:bg-surface-soft/50 transition-colors">
+                                @if (! $isAnggota)
+                                    <td class="py-3.5 px-4 text-center">
+                                        @if ($isBorrowed)
+                                            <input type="checkbox" name="bulk_loan_ids[]" value="{{ $loan->id }}" class="loan-checkbox rounded border-line text-brand-600 focus:ring-brand-500 cursor-pointer" title="Pilih transaksi untuk pengembalian">
+                                        @else
+                                            <span class="text-text-muted/30 text-xs">—</span>
+                                        @endif
+                                    </td>
+                                @endif
                                 <!-- Kode Transaksi -->
                                 <td class="py-3.5 px-4 font-mono text-xs font-bold text-ink whitespace-nowrap">
                                     <a href="{{ route('borrowings.show', $loan) }}" class="hover:text-brand-600 transition-colors">
                                         {{ $loan->transaction_code }}
                                     </a>
-                                    @if ($loan->is_direct_borrow)
-                                        <span class="block text-[10px] font-sans font-semibold text-brand-700 dark:text-brand-400">Walk-in</span>
+                                    @if ($loan->borrow_category === \App\Models\Borrowing::CATEGORY_SPECIAL)
+                                        <span class="block text-[10px] font-sans font-semibold text-brand-700 dark:text-brand-400">Khusus · {{ $loan->requested_duration_days ?? 7 }} hari</span>
+                                    @elseif ($loan->borrow_category === \App\Models\Borrowing::CATEGORY_DIRECT || $loan->is_direct_borrow)
+                                        <span class="block text-[10px] font-sans font-semibold text-brand-700 dark:text-brand-400">Walk-in · {{ $loan->requested_duration_days ?? 7 }} hari</span>
+                                    @else
+                                        <span class="block text-[10px] font-sans font-medium text-text-muted">Standar · {{ $loan->requested_duration_days ?? 7 }} hari</span>
                                     @endif
                                 </td>
 
@@ -200,7 +267,13 @@
                                 <td class="py-3.5 px-4">
                                     <span class="font-medium text-ink line-clamp-1" title="{{ $bookTitle }}">{{ $bookTitle }}</span>
                                     @if ($itemCount > 1)
-                                        <span class="text-xs text-text-muted">(+{{ $itemCount - 1 }} judul lainnya)</span>
+                                        <span class="block text-xs text-text-muted">(+{{ $itemCount - 1 }} judul lainnya)</span>
+                                    @endif
+                                    @if ($loan->special_reason)
+                                        <span class="block text-[11px] text-text-muted line-clamp-1 mt-0.5" title="{{ $loan->special_reason }}">Alasan: {{ $loan->special_reason }}</span>
+                                    @endif
+                                    @if ($loan->extension_status === \App\Models\Borrowing::EXTENSION_PENDING && $loan->extension_reason)
+                                        <span class="block text-[11px] text-sky-700 dark:text-sky-300 line-clamp-1 mt-0.5" title="{{ $loan->extension_reason }}">Perpanjang: {{ $loan->extension_reason }}</span>
                                     @endif
                                 </td>
 
@@ -249,6 +322,15 @@
                                     @else
                                         <x-status-badge variant="neutral">{{ ucfirst($status) }}</x-status-badge>
                                     @endif
+                                    @if ($loan->extension_status === \App\Models\Borrowing::EXTENSION_PENDING)
+                                        <span class="mt-1 block text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                                            Ajuan +{{ $loan->extension_days }}h
+                                        </span>
+                                    @elseif ($loan->extension_status === \App\Models\Borrowing::EXTENSION_APPROVED)
+                                        <span class="mt-1 block text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                            Diperpanjang +{{ $loan->extension_days }}h
+                                        </span>
+                                    @endif
                                 </td>
 
                                 <!-- Petugas -->
@@ -292,6 +374,7 @@
                                                 data-loan-code="{{ $loan->transaction_code }}"
                                                 data-member-name="{{ $memberName }}"
                                                 data-book-title="{{ $bookTitle }}"
+                                                data-duration-days="{{ $loan->requested_duration_days ?? 7 }}"
                                                 title="Serahkan Buku kepada Anggota"
                                             >
                                                 Serahkan Buku
@@ -307,6 +390,30 @@
                                             </button>
 
                                         @elseif ($isBorrowed)
+                                            @if ($loan->extension_status === \App\Models\Borrowing::EXTENSION_PENDING)
+                                                <form method="POST" action="{{ route('borrowings.approve-extension', $loan) }}" class="inline">
+                                                    @csrf
+                                                    <input type="hidden" name="redirect_to" value="{{ route('borrowings.index', request()->query()) }}">
+                                                    <button
+                                                        type="submit"
+                                                        class="inline-flex items-center px-2.5 py-1 rounded-control bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                                                        title="Setujui Perpanjangan +{{ $loan->extension_days }} Hari"
+                                                    >
+                                                        Setujui +{{ $loan->extension_days }}h
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="{{ route('borrowings.reject-extension', $loan) }}" class="inline">
+                                                    @csrf
+                                                    <input type="hidden" name="redirect_to" value="{{ route('borrowings.index', request()->query()) }}">
+                                                    <button
+                                                        type="submit"
+                                                        class="inline-flex items-center px-2.5 py-1 rounded-control border border-danger-fg/40 text-danger-fg hover:bg-danger-bg text-xs font-semibold cursor-pointer transition-colors"
+                                                        title="Tolak Perpanjangan"
+                                                    >
+                                                        Tolak
+                                                    </button>
+                                                </form>
+                                            @endif
                                             {{-- Borrowed: Proses Pengembalian (Return) --}}
                                             <button
                                                 type="button"
@@ -406,13 +513,13 @@
 
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label for="direct_duration" class="block text-xs font-semibold text-ink mb-1.5">Durasi Peminjaman</label>
-                                <input type="number" id="direct_duration" name="duration_days" value="7" min="1" max="30" class="w-full min-h-10 px-3 py-2 rounded-control border border-line text-sm bg-surface text-ink tabular-nums focus:outline-2 focus:outline-focus">
-                                <p class="mt-1 text-[11px] text-text-muted">Standar: 7 hari kalender</p>
+                                <label for="direct_duration" class="block text-xs font-semibold text-ink mb-1.5">Durasi Peminjaman (Hari)</label>
+                                <input type="number" id="direct_duration" name="duration_days" value="7" min="1" max="90" class="w-full min-h-10 px-3 py-2 rounded-control border border-line text-sm bg-surface text-ink tabular-nums focus:outline-2 focus:outline-focus">
+                                <p class="mt-1 text-[11px] text-text-muted">Fleksibel: 1–90 hari kalender</p>
                             </div>
                             <div class="p-2.5 rounded-control bg-surface-soft border border-line text-xs flex flex-col justify-center">
                                 <span class="text-text-muted">Jatuh Tempo Otomatis:</span>
-                                <strong class="text-ink font-semibold mt-0.5">{{ \Carbon\Carbon::now('Asia/Jakarta')->addDays(7)->format('d M Y') }}</strong>
+                                <strong id="direct_due_preview" class="text-ink font-semibold mt-0.5">{{ \Carbon\Carbon::now('Asia/Jakarta')->addDays(7)->format('d M Y') }}</strong>
                             </div>
                         </div>
 
@@ -449,6 +556,7 @@
 
                     <form id="general-action-form" method="POST" action="" class="space-y-4 mt-4">
                         @csrf
+                        <input type="hidden" name="redirect_to" value="{{ route('borrowings.index') }}">
                         <div class="rounded-xl border border-line bg-surface-soft/40 p-4 space-y-2 text-xs">
                             <div class="flex justify-between items-center">
                                 <span class="text-text-muted">No. Transaksi</span>
@@ -515,6 +623,7 @@
 
                 <form id="quick-return-form" method="POST" action="" class="space-y-4 mt-4">
                     @csrf
+                    <input type="hidden" name="redirect_to" value="{{ route('borrowings.index') }}">
                     <div class="rounded-xl border border-line bg-surface-soft/40 p-4 space-y-2 text-xs">
                         <div class="flex justify-between items-center">
                             <span class="text-text-muted">No. Transaksi</span>
@@ -556,6 +665,69 @@
             const closeDirectBtn = document.getElementById('btn-close-direct-borrow');
             const cancelDirectBtn = document.getElementById('btn-cancel-direct-borrow');
             const directBackdrop = document.getElementById('direct-borrow-backdrop');
+
+            // Bulk Return Logic
+            const checkAll = document.getElementById('check-all-loans');
+            const bulkBar = document.getElementById('bulk-return-bar');
+            const bulkCount = document.getElementById('bulk-count-badge');
+            const bulkForm = document.getElementById('bulk-return-form');
+            const bulkHiddenInputs = document.getElementById('bulk-hidden-inputs');
+            const loanCheckboxes = document.querySelectorAll('.loan-checkbox');
+
+            function updateBulkBar() {
+                const checked = document.querySelectorAll('.loan-checkbox:checked');
+                const count = checked.length;
+                if (bulkCount) bulkCount.textContent = count;
+                if (bulkBar) {
+                    if (count > 0) {
+                        bulkBar.classList.remove('hidden');
+                    } else {
+                        bulkBar.classList.add('hidden');
+                    }
+                }
+                if (checkAll && loanCheckboxes.length > 0) {
+                    checkAll.checked = (count === loanCheckboxes.length && count > 0);
+                    checkAll.indeterminate = (count > 0 && count < loanCheckboxes.length);
+                }
+            }
+
+            if (checkAll) {
+                checkAll.addEventListener('change', function () {
+                    loanCheckboxes.forEach(cb => {
+                        cb.checked = checkAll.checked;
+                    });
+                    updateBulkBar();
+                });
+            }
+
+            loanCheckboxes.forEach(cb => {
+                cb.addEventListener('change', updateBulkBar);
+            });
+
+            if (bulkForm) {
+                bulkForm.addEventListener('submit', function (e) {
+                    const checked = document.querySelectorAll('.loan-checkbox:checked');
+                    if (checked.length === 0) {
+                        e.preventDefault();
+                        alert('Silakan pilih minimal 1 peminjaman untuk dikembalikan.');
+                        return;
+                    }
+                    if (!confirm(`Konfirmasi pengembalian massal untuk ${checked.length} transaksi peminjaman sekaligus? Stok buku akan otomatis dipulihkan.`)) {
+                        e.preventDefault();
+                        return;
+                    }
+                    if (bulkHiddenInputs) {
+                        bulkHiddenInputs.innerHTML = '';
+                        checked.forEach(cb => {
+                            const input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = 'borrowing_ids[]';
+                            input.value = cb.value;
+                            bulkHiddenInputs.appendChild(input);
+                        });
+                    }
+                });
+            }
 
             if (openDirectBtn && directModal) {
                 openDirectBtn.addEventListener('click', () => directModal.classList.remove('hidden'));
@@ -648,7 +820,7 @@
                         member: this.dataset.memberName,
                         book: this.dataset.bookTitle,
                         title: 'Serahkan Buku (Handover)',
-                        desc: 'Konfirmasi bahwa buku fisik telah diserahkan kepada anggota. Masa aktif peminjaman 7 hari kalender dimulai dari saat ini.',
+                        desc: 'Konfirmasi bahwa buku fisik telah diserahkan kepada anggota. Masa aktif peminjaman ' + (this.dataset.durationDays || '7') + ' hari kalender dimulai dari saat ini.',
                         btnLabel: 'Konfirmasi Serahkan Buku',
                         btnClass: 'bg-emerald-600 hover:bg-emerald-700',
                         isReject: false
@@ -703,6 +875,21 @@
                     returnSubmit.textContent = 'Memproses...';
                     returnSubmit.classList.add('opacity-75', 'cursor-not-allowed');
                 });
+            }
+
+            // Live due date preview for Walk-in duration
+            const directDurationInput = document.getElementById('direct_duration');
+            const directDuePreview = document.getElementById('direct_due_preview');
+            if (directDurationInput && directDuePreview) {
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                const updateDuePreview = () => {
+                    const days = Math.max(1, Math.min(90, parseInt(directDurationInput.value || '7', 10) || 7));
+                    const d = new Date();
+                    d.setDate(d.getDate() + days);
+                    const dayStr = String(d.getDate()).padStart(2, '0');
+                    directDuePreview.textContent = `${dayStr} ${months[d.getMonth()]} ${d.getFullYear()}`;
+                };
+                directDurationInput.addEventListener('input', updateDuePreview);
             }
         });
     </script>

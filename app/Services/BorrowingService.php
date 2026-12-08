@@ -19,12 +19,39 @@ class BorrowingService
      * Submit an online borrowing request by a library member (Pending status).
      * Pending does NOT decrement available copies or reserve stock.
      */
-    public function requestBorrow(User $user, int $bookId, ?string $requestKey = null, ?string $notes = null): Borrowing
-    {
+    public function requestBorrow(
+        User $user,
+        int $bookId,
+        ?string $requestKey = null,
+        ?string $notes = null,
+        string $borrowCategory = Borrowing::CATEGORY_STANDARD,
+        int $requestedDurationDays = 7,
+        ?string $specialReason = null,
+    ): Borrowing {
         if ($user->trashed()) {
             throw ValidationException::withMessages([
                 'user' => 'Akun pengguna Anda tidak aktif atau telah diarsipkan.',
             ]);
+        }
+
+        $borrowCategory = $borrowCategory === Borrowing::CATEGORY_SPECIAL
+            ? Borrowing::CATEGORY_SPECIAL
+            : Borrowing::CATEGORY_STANDARD;
+
+        if ($borrowCategory === Borrowing::CATEGORY_SPECIAL) {
+            if ($requestedDurationDays < 8 || $requestedDurationDays > 30) {
+                throw ValidationException::withMessages([
+                    'requested_duration_days' => 'Peminjaman khusus harus berdurasi antara 8 hingga 30 hari.',
+                ]);
+            }
+            if (blank($specialReason)) {
+                throw ValidationException::withMessages([
+                    'special_reason' => 'Alasan wajib diisi untuk pengajuan peminjaman khusus (8–30 hari).',
+                ]);
+            }
+        } else {
+            $requestedDurationDays = 7;
+            $specialReason = null;
         }
 
         $member = Member::withTrashed()->where('email', $user->email)->first();
@@ -52,7 +79,7 @@ class BorrowingService
             'action' => 'request',
         ], JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($user, $member, $bookId, $requestKey, $payloadHash, $notes) {
+        return DB::transaction(function () use ($user, $member, $bookId, $requestKey, $payloadHash, $notes, $borrowCategory, $requestedDurationDays, $specialReason) {
             /** @var Book $book */
             $book = Book::withTrashed()->lockForUpdate()->find($bookId);
             if (! $book || $book->trashed()) {
@@ -111,6 +138,9 @@ class BorrowingService
                 'member_id' => $member->id,
                 'member_name_snapshot' => $member->name,
                 'loan_type' => Borrowing::LOAN_TYPE_PHYSICAL,
+                'borrow_category' => $borrowCategory,
+                'requested_duration_days' => $requestedDurationDays,
+                'special_reason' => $specialReason,
                 'borrowed_at' => null,
                 'due_at' => null,
                 'due_date' => null,
@@ -211,14 +241,14 @@ class BorrowingService
      * Shifts reserved copy to borrowed without double-decrementing available copies.
      * Starts calendar loan period (default 7 days).
      */
-    public function handover(Borrowing $borrowing, User $staff, int $durationDays = 7): Borrowing
+    public function handover(Borrowing $borrowing, User $staff, ?int $durationDays = null): Borrowing
     {
         $this->ensureStaffPermission($staff);
-        $durationDays = max(1, min(90, $durationDays ?: 7));
 
         return DB::transaction(function () use ($borrowing, $staff, $durationDays) {
             /** @var Borrowing $lockedBorrowing */
             $lockedBorrowing = Borrowing::lockForUpdate()->findOrFail($borrowing->id);
+            $effectiveDuration = max(1, min(90, $durationDays ?: ($lockedBorrowing->requested_duration_days ?: 7)));
 
             if ($lockedBorrowing->status === Borrowing::STATUS_BORROWED) {
                 throw ValidationException::withMessages([
@@ -254,7 +284,7 @@ class BorrowingService
             $this->assertStockInvariants($book);
 
             $borrowedAtUtc = Carbon::now('UTC');
-            $dueAtJakarta = Carbon::now('Asia/Jakarta')->startOfDay()->addDays($durationDays)->format('Y-m-d');
+            $dueAtJakarta = Carbon::now('Asia/Jakarta')->startOfDay()->addDays($effectiveDuration)->format('Y-m-d');
 
             $lockedBorrowing->update([
                 'status' => Borrowing::STATUS_BORROWED,
@@ -572,6 +602,8 @@ class BorrowingService
                     'user_id' => $borrowerUserId,
                     'borrower_user_id' => $borrowerUserId,
                     'loan_type' => Borrowing::LOAN_TYPE_PHYSICAL,
+                    'borrow_category' => $isDirectBorrow ? Borrowing::CATEGORY_DIRECT : Borrowing::CATEGORY_STANDARD,
+                    'requested_duration_days' => $durationDays,
                     'borrowed_at' => $borrowedAtUtc,
                     'due_at' => $dueAtJakarta,
                     'due_date' => $dueAtJakarta,
@@ -706,6 +738,116 @@ class BorrowingService
             ]);
 
             return $lockedBorrowing->load(['items.book', 'book', 'member', 'staff', 'returnedByUser', 'returnStaff']);
+        }, attempts: 3);
+    }
+
+    /**
+     * Request online loan extension by the borrowing member.
+     */
+    public function requestExtension(Borrowing $borrowing, User $user, int $extraDays, ?string $reason = null): Borrowing
+    {
+        if ($extraDays < 1 || $extraDays > 14) {
+            throw ValidationException::withMessages([
+                'extension_days' => 'Durasi perpanjangan harus antara 1 hingga 14 hari.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($borrowing, $user, $extraDays, $reason) {
+            /** @var Borrowing $lockedBorrowing */
+            $lockedBorrowing = Borrowing::lockForUpdate()->findOrFail($borrowing->id);
+
+            $isOwner = $lockedBorrowing->user_id === $user->id
+                || $lockedBorrowing->borrower_user_id === $user->id
+                || ($user->email && $lockedBorrowing->member?->email === $user->email);
+
+            if (! $isOwner) {
+                throw ValidationException::withMessages([
+                    'extension' => 'Anda tidak berwenang mengajukan perpanjangan untuk transaksi ini.',
+                ]);
+            }
+
+            if ($lockedBorrowing->status !== Borrowing::STATUS_BORROWED) {
+                throw ValidationException::withMessages([
+                    'extension' => 'Perpanjangan hanya dapat diajukan untuk buku yang sedang dipinjam.',
+                ]);
+            }
+
+            if ($lockedBorrowing->extension_status === Borrowing::EXTENSION_PENDING) {
+                throw ValidationException::withMessages([
+                    'extension' => 'Pengajuan perpanjangan Anda masih menunggu persetujuan petugas.',
+                ]);
+            }
+
+            $lockedBorrowing->update([
+                'extension_status' => Borrowing::EXTENSION_PENDING,
+                'extension_days' => $extraDays,
+                'extension_reason' => filled($reason) ? trim($reason) : null,
+                'extension_requested_at' => Carbon::now('UTC'),
+            ]);
+
+            return $lockedBorrowing->fresh(['book', 'items.book', 'member']);
+        }, attempts: 3);
+    }
+
+    /**
+     * Approve pending online extension request by staff/admin.
+     */
+    public function approveExtension(Borrowing $borrowing, User $staff): Borrowing
+    {
+        $this->ensureStaffPermission($staff);
+
+        return DB::transaction(function () use ($borrowing, $staff) {
+            /** @var Borrowing $lockedBorrowing */
+            $lockedBorrowing = Borrowing::lockForUpdate()->findOrFail($borrowing->id);
+
+            if ($lockedBorrowing->status !== Borrowing::STATUS_BORROWED || $lockedBorrowing->extension_status !== Borrowing::EXTENSION_PENDING) {
+                throw ValidationException::withMessages([
+                    'extension' => 'Tidak ada pengajuan perpanjangan aktif yang dapat disetujui.',
+                ]);
+            }
+
+            $extraDays = max(1, (int) ($lockedBorrowing->extension_days ?: 7));
+            $baseDue = $lockedBorrowing->due_date
+                ? Carbon::parse($lockedBorrowing->due_date)->startOfDay()
+                : Carbon::now('Asia/Jakarta')->startOfDay();
+            $newDue = $baseDue->addDays($extraDays)->format('Y-m-d');
+
+            $lockedBorrowing->update([
+                'due_at' => $newDue,
+                'due_date' => $newDue,
+                'extension_status' => Borrowing::EXTENSION_APPROVED,
+                'extension_approved_by' => $staff->id,
+                'extension_approved_at' => Carbon::now('UTC'),
+            ]);
+
+            return $lockedBorrowing->fresh(['book', 'items.book', 'member']);
+        }, attempts: 3);
+    }
+
+    /**
+     * Reject pending online extension request by staff/admin.
+     */
+    public function rejectExtension(Borrowing $borrowing, User $staff): Borrowing
+    {
+        $this->ensureStaffPermission($staff);
+
+        return DB::transaction(function () use ($borrowing, $staff) {
+            /** @var Borrowing $lockedBorrowing */
+            $lockedBorrowing = Borrowing::lockForUpdate()->findOrFail($borrowing->id);
+
+            if ($lockedBorrowing->extension_status !== Borrowing::EXTENSION_PENDING) {
+                throw ValidationException::withMessages([
+                    'extension' => 'Tidak ada pengajuan perpanjangan yang dapat ditolak.',
+                ]);
+            }
+
+            $lockedBorrowing->update([
+                'extension_status' => Borrowing::EXTENSION_REJECTED,
+                'extension_approved_by' => $staff->id,
+                'extension_approved_at' => Carbon::now('UTC'),
+            ]);
+
+            return $lockedBorrowing->fresh(['book', 'items.book', 'member']);
         }, attempts: 3);
     }
 

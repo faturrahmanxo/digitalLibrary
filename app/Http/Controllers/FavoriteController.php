@@ -22,6 +22,7 @@ class FavoriteController extends Controller
         $rawTab = $request->query('tab', 'sedang-dibaca');
         abort_unless(
             is_string($rawTab) && in_array($rawTab, [
+                'peminjaman',
                 'sedang-dibaca',
                 'daftar-bacaan',
                 'selesai-dibaca',
@@ -36,6 +37,7 @@ class FavoriteController extends Controller
 
         // Normalize tab aliases
         $tab = match ($rawTab) {
+            'peminjaman' => 'sedang-dibaca',
             'peminjaman-aktif' => 'sedang-dibaca',
             'daftar-pengajuan' => 'pengajuan',
             'riwayat' => 'selesai-dibaca',
@@ -71,6 +73,24 @@ class FavoriteController extends Controller
                 Borrowing::STATUS_CANCELLED,
             ])
             ->count();
+
+        $pendingLoansCount = (clone $userBorrowingsQuery)->where('status', Borrowing::STATUS_PENDING)->count();
+        $approvedLoansCount = (clone $userBorrowingsQuery)->where('status', Borrowing::STATUS_APPROVED)->count();
+        $borrowedLoansCount = (clone $userBorrowingsQuery)->where('status', Borrowing::STATUS_BORROWED)->count();
+        $returnedLoansCount = (clone $userBorrowingsQuery)->where('status', Borrowing::STATUS_RETURNED)->count();
+
+        $loanStatus = $request->query('loan_status', 'all');
+        $loansQuery = (clone $userBorrowingsQuery)->latest('id');
+        if ($loanStatus === 'pending') {
+            $loansQuery->where('status', Borrowing::STATUS_PENDING);
+        } elseif ($loanStatus === 'approved') {
+            $loansQuery->where('status', Borrowing::STATUS_APPROVED);
+        } elseif ($loanStatus === 'borrowed') {
+            $loansQuery->where('status', Borrowing::STATUS_BORROWED);
+        } elseif ($loanStatus === 'returned') {
+            $loansQuery->where('status', Borrowing::STATUS_RETURNED);
+        }
+        $peminjamanLoans = $loansQuery->paginate(10, ['*'], 'loans_page')->withQueryString();
 
         $favoritesCount = $user->favoriteBooks()->count();
         $submissionsCount = BookSubmission::where('user_id', $user->id)->count();
@@ -139,6 +159,12 @@ class FavoriteController extends Controller
             'activeBorrowings' => $activeBorrowings,
             'pendingBorrowings' => $pendingBorrowings,
             'historyBorrowings' => $historyBorrowings,
+            'peminjamanLoans' => $peminjamanLoans,
+            'loanStatus' => $loanStatus,
+            'pendingLoansCount' => $pendingLoansCount,
+            'approvedLoansCount' => $approvedLoansCount,
+            'borrowedLoansCount' => $borrowedLoansCount,
+            'returnedLoansCount' => $returnedLoansCount,
             'bookSubmissions' => $bookSubmissions,
             'ebooks' => $ebooks,
             'novels' => $novels,

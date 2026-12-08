@@ -234,7 +234,7 @@ class Section33EndToEndVerificationTest extends TestCase
         $this->assertNotNull($borrowing->due_date);
 
         // Due date is strictly 7 days from handover
-        $expectedDueDate = Carbon::parse($borrowing->borrowed_at)->addDays(7)->format('Y-m-d');
+        $expectedDueDate = Carbon::parse($borrowing->borrowed_at)->timezone('Asia/Jakarta')->addDays(7)->format('Y-m-d');
         $this->assertSame($expectedDueDate, $borrowing->due_date->format('Y-m-d'));
 
         // Stock invariant: Available = 3, Reserved = 0, Borrowed = 1

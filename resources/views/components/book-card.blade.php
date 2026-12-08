@@ -23,7 +23,7 @@
     <!-- ================================================================= -->
     <div {{ $attributes->merge(['class' => 'w-full group relative flex flex-col bg-surface rounded-2xl border border-line overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-brand-500/50 hover:-translate-y-1']) }}>
         <!-- Full Cover Container with Stock Pill & Action Icon Buttons on Top -->
-        <div class="relative w-full aspect-[3/4] overflow-hidden">
+        <div class="relative w-full aspect-[2/3] overflow-hidden">
             <a href="{{ $href }}" class="block w-full h-full focus-visible:outline-2 focus-visible:outline-focus" title="{{ $book->title }}">
                 @if ($hasCover)
                     <img
@@ -35,7 +35,7 @@
                     >
                 @else
                     <div class="book-cover-fallback w-full h-full flex flex-col items-center justify-center p-4 text-center" aria-label="Sampul {{ $typeLabel }} tidak tersedia untuk {{ $book->title }}" role="img">
-                        <span class="font-serif font-bold text-4xl tracking-wide text-white" aria-hidden="true">LT</span>
+                        <span class="font-serif font-bold text-4xl tracking-wide text-white" aria-hidden="true">{{ $book->initials }}</span>
                     </div>
                 @endif
             </a>
@@ -152,7 +152,7 @@
             aria-label="{{ $book->title }} oleh {{ $author }}{{ $year ? ' (' . $year . ')' : '' }}"
         >
             <!-- Full Cover Container: Top-Left = Category Badge, Top-Right = Eye Icon -->
-            <div class="relative w-full aspect-[3/4] overflow-hidden">
+            <div class="relative w-full aspect-[2/3] overflow-hidden">
                 @if ($hasCover)
                     <img
                         src="{{ $coverUrl }}"
@@ -163,7 +163,7 @@
                     >
                 @else
                     <div class="book-cover-fallback w-full h-full flex flex-col items-center justify-center p-4 text-center" aria-label="Sampul {{ $typeLabel }} tidak tersedia untuk {{ $book->title }}" role="img">
-                        <span class="font-serif font-bold text-4xl tracking-wide text-white" aria-hidden="true">LT</span>
+                        <span class="font-serif font-bold text-4xl tracking-wide text-white" aria-hidden="true">{{ $book->initials }}</span>
                     </div>
                 @endif
 

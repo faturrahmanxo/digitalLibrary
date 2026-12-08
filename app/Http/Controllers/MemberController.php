@@ -103,7 +103,7 @@ class MemberController extends Controller
         $member->update($request->validated());
 
         return redirect()
-            ->route('members.show', $member)
+            ->route('members.edit', $member)
             ->with('success', 'Data anggota berhasil diperbarui.');
     }
 

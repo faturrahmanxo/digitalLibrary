@@ -113,14 +113,14 @@
             </li>
             @foreach ($normalizedOptions as $opt)
                 <li
-                    class="select-option px-3 py-2 rounded-lg text-ink hover:bg-brand-500/10 hover:text-brand-700 dark:hover:text-brand-300 cursor-pointer transition-colors flex items-center justify-between {{ (string)$opt['id'] === $selectedVal ? 'bg-brand-500/15 text-brand-700 dark:text-brand-300 font-bold' : '' }}"
+                    class="select-option px-3 py-2 rounded-lg text-ink hover:bg-brand-500/12 cursor-pointer transition-colors flex items-center justify-between {{ (string)$opt['id'] === $selectedVal ? 'bg-brand-500/18 font-semibold' : '' }}"
                     data-value="{{ $opt['id'] }}"
                     data-label="{{ $opt['label'] }}"
                     role="option"
                 >
                     <span class="truncate">{{ $opt['label'] }}</span>
                     @if ((string)$opt['id'] === $selectedVal)
-                        <svg class="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-3.5 h-3.5 text-ink shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                         </svg>
                     @endif
@@ -178,17 +178,12 @@
 
             function openDropdown() {
                 isOpen = true;
-                const rect = trigger.getBoundingClientRect();
-                const spaceBelow = window.innerHeight - rect.bottom;
-                if (spaceBelow < 240 && rect.top > 240) {
-                    dropdown.classList.remove('top-full', 'mt-1.5');
-                    dropdown.classList.add('bottom-full', 'mb-1.5');
-                } else {
-                    dropdown.classList.remove('bottom-full', 'mb-1.5');
-                    dropdown.classList.add('top-full', 'mt-1.5');
-                }
+                dropdown.classList.remove('bottom-full', 'mb-1.5');
+                dropdown.classList.add('top-full', 'mt-1.5');
                 dropdown.classList.remove('hidden');
                 trigger.setAttribute('aria-expanded', 'true');
+                const chevron = trigger.querySelector('svg');
+                if (chevron) chevron.classList.add('rotate-180');
                 searchInput.value = '';
                 filterOptions('');
                 setTimeout(() => searchInput.focus(), 50);
@@ -198,6 +193,8 @@
                 isOpen = false;
                 dropdown.classList.add('hidden');
                 trigger.setAttribute('aria-expanded', 'false');
+                const chevron = trigger.querySelector('svg');
+                if (chevron) chevron.classList.remove('rotate-180');
             }
 
             function selectOption(value, label) {
@@ -216,9 +213,9 @@
                 options.forEach(opt => {
                     const optVal = opt.getAttribute('data-value');
                     if (optVal === value) {
-                        opt.classList.add('bg-brand-500/15', 'text-brand-700', 'dark:text-brand-300', 'font-bold');
+                        opt.classList.add('bg-brand-500/18', 'font-semibold');
                     } else {
-                        opt.classList.remove('bg-brand-500/15', 'text-brand-700', 'dark:text-brand-300', 'font-bold');
+                        opt.classList.remove('bg-brand-500/18', 'font-semibold');
                     }
                 });
 

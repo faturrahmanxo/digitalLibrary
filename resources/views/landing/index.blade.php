@@ -137,6 +137,7 @@
     </style>
 </head>
 <body class="min-h-full bg-canvas text-ink antialiased flex flex-col font-sans">
+    <x-puslah-preloader />
 
     <!-- Dim Backdrop Overlay for Search Spotlight -->
     <div id="search-spotlight-backdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs transition-opacity duration-300 hidden opacity-0">
@@ -187,7 +188,7 @@
                             <input type="hidden" name="collection_type" id="hero-collection-type" value="physical">
                             
                             <div id="hero-search-box" class="relative flex items-center rounded-2xl bg-surface border-2 border-line focus-within:border-brand-600 dark:focus-within:border-brand-400 shadow-lg transition-all p-1.5 gap-1.5">
-                                <!-- Scope Selector Dropdown Button -->
+                                <!-- Scope Selector Dropdown Button (Tanpa Ikon Sesuai Permintaan) -->
                                 <div class="relative shrink-0" id="search-scope-container">
                                     <button
                                         type="button"
@@ -197,18 +198,13 @@
                                         class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-soft hover:bg-surface border border-line text-ink text-xs font-bold transition-all cursor-pointer shadow-2xs group focus-visible:outline-2 focus-visible:outline-focus"
                                         title="Pilih Katalog (Buku Fisik / E-Book)"
                                     >
-                                        <span id="search-scope-icon" class="text-brand-600 dark:text-brand-400 flex items-center">
-                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                            </svg>
-                                        </span>
-                                        <span id="search-scope-label" class="max-w-[85px] sm:max-w-none truncate">Buku Fisik</span>
+                                        <span id="search-scope-label" class="max-w-[95px] sm:max-w-none truncate">Buku Fisik</span>
                                         <svg id="search-scope-chevron" class="w-3.5 h-3.5 text-text-muted transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                                         </svg>
                                     </button>
 
-                                    <!-- Scope Dropdown Menu -->
+                                    <!-- Scope Dropdown Menu (Tanpa Ikon Sesuai Referensi Pengguna) -->
                                     <div
                                         id="search-scope-menu"
                                         class="hidden absolute left-0 top-full mt-2 w-64 rounded-2xl bg-surface/98 dark:bg-surface/98 backdrop-blur-xl border border-line shadow-2xl p-1.5 z-60 animate-fade-in-up"
@@ -221,40 +217,30 @@
                                         <!-- 1. Buku Fisik -->
                                         <button
                                             type="button"
-                                            class="search-scope-option w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-ink hover:bg-brand-500/10 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left cursor-pointer"
+                                            class="search-scope-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-ink hover:bg-brand-500/10 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left cursor-pointer"
                                             data-scope="physical"
                                             data-label="Buku Fisik"
                                             data-placeholder="Cari judul buku fisik siap pinjam di rak..."
                                             role="menuitem"
                                         >
-                                            <div class="w-7 h-7 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
-                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                                </svg>
-                                            </div>
                                             <div>
                                                 <p class="font-bold">Katalog Buku Fisik</p>
-                                                <p class="text-[10px] text-text-muted">Koleksi cetak di rak perpustakaan</p>
+                                                <p class="text-[10px] text-text-muted mt-0.5">Koleksi cetak di rak perpustakaan</p>
                                             </div>
                                         </button>
 
                                         <!-- 2. E-Book -->
                                         <button
                                             type="button"
-                                            class="search-scope-option w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-ink hover:bg-brand-500/10 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left cursor-pointer"
+                                            class="search-scope-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-ink hover:bg-brand-500/10 hover:text-brand-600 dark:hover:text-brand-400 transition-colors text-left cursor-pointer"
                                             data-scope="ebook"
                                             data-label="E-Book"
                                             data-placeholder="Cari judul e-book &amp; buku digital..."
                                             role="menuitem"
                                         >
-                                            <div class="w-7 h-7 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
-                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                                                </svg>
-                                            </div>
                                             <div>
                                                 <p class="font-bold">Pustaka E-Book</p>
-                                                <p class="text-[10px] text-text-muted">Baca digital online kapan saja</p>
+                                                <p class="text-[10px] text-text-muted mt-0.5">Baca digital online kapan saja</p>
                                             </div>
                                         </button>
                                     </div>
@@ -273,13 +259,18 @@
                                     class="w-full bg-transparent border-0 text-sm text-ink placeholder:text-text-muted/70 focus:outline-none focus:ring-0 px-2 py-2"
                                 >
 
-                                <!-- Submit Button -->
+                                <!-- Submit Button: Ganti Telusuri dengan Ikon Search Saja -->
                                 <button
                                     type="submit"
                                     id="hero-search-submit-btn"
-                                    class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer flex items-center gap-1.5"
+                                    class="p-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-focus"
+                                    aria-label="Telusuri katalog"
+                                    title="Telusuri katalog"
                                 >
-                                    <span>Telusuri</span>
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                    </svg>
+                                    <span class="sr-only">Telusuri</span>
                                 </button>
                             </div>
 
@@ -323,7 +314,7 @@
                         </div>
 
                         <div class="hero-float-3 pointer-events-none absolute right-[9%] top-[19%] z-30" aria-hidden="true">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-full border border-brand-200/60 bg-surface/75 text-gold backdrop-blur-md dark:bg-surface/75">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-full border border-brand-200/60 bg-surface/75 text-brand-600 dark:text-brand-400 backdrop-blur-md dark:bg-surface/75">
                                 <svg class="hero-decoration-icon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zm6 11 .9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14z"/>
                                 </svg>
@@ -413,8 +404,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
                 
-                <!-- Left Column: Editorial Manifesto & Scientific Fact -->
-                <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+                <!-- Left Column: Editorial Manifesto & Scientific Fact (Diam tidak bergeser saat dropdown accordion di kanan dibuka) -->
+                <div class="lg:col-span-5 space-y-6 self-start lg:sticky lg:top-28">
                     <div class="inline-flex items-center gap-2">
                         <span class="w-6 h-0.5 bg-brand-600 dark:bg-brand-400 rounded-full"></span>
                         <span class="text-xs font-bold uppercase tracking-widest text-brand-600 dark:text-brand-400 font-sans">
@@ -605,80 +596,6 @@
         </div>
     </section>
 
-    <!-- Explore E-book/Keilmuan and Novel Categories -->
-    <section id="e-resources" class="min-h-[calc(100vh-4.5rem)] flex flex-col justify-center py-16 lg:py-20 bg-gradient-to-b from-canvas via-surface/40 to-canvas relative overflow-hidden">
-        
-        <!-- Subtle Ambient Background Accents -->
-        <div class="absolute top-1/4 left-8 w-72 h-72 bg-brand-600/5 dark:bg-brand-400/5 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute bottom-10 right-8 w-80 h-80 bg-brand-900/5 dark:bg-brand-600/10 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            
-            <!-- Section Header (Academic Serif Title) -->
-            <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-                <div class="flex items-center justify-center gap-3 mb-3">
-                    <span class="h-px w-8 bg-brand-600/30 dark:bg-brand-400/30"></span>
-                    <span class="text-xs font-bold uppercase tracking-[0.25em] text-brand-600 dark:text-brand-400 font-sans">JELAJAHI KOLEKSI</span>
-                    <span class="h-px w-8 bg-brand-600/30 dark:bg-brand-400/30"></span>
-                </div>
-                <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-ink font-serif tracking-tight mt-1">
-                    Dua Pilihan, Satu Kenyamanan.
-                </h2>
-                <p class="text-xs sm:text-sm text-text-muted mt-3 max-w-2xl mx-auto leading-relaxed font-sans">
-                    Nikmati kekayaan literatur melalui sentuhan langsung lembaran buku fisik atau kemudahan akses koleksi digital kapan saja.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 max-w-5xl mx-auto">
-                <a
-                    href="{{ route('catalog.index', ['collection_type' => 'physical']) }}"
-                    class="group card-interactive flex min-h-56 flex-col rounded-3xl border border-line bg-surface/90 p-6 sm:p-8 shadow-sm hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 dark:hover:border-brand-400 dark:focus-visible:outline-brand-400"
-                >
-                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 transition-transform duration-200 group-hover:scale-105 dark:bg-brand-400/15 dark:text-brand-400" aria-hidden="true">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Buku Fisik</span>
-                    <h3 class="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Sentuhan Halaman Nyata.</h3>
-                    <p class="mt-3 max-w-md text-sm leading-relaxed text-text-muted">
-                        Jelajahi koleksi cetak di rak perpustakaan Puslah dan nikmati pengalaman membaca mendalam tanpa distraksi layar.
-                    </p>
-                    <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-brand-600 transition-colors group-hover:text-brand-700 dark:text-brand-400 dark:group-hover:text-ink">
-                        Jelajahi Buku Fisik
-                        <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7" />
-                        </svg>
-                    </span>
-                </a>
-
-                <a
-                    href="{{ route('catalog.index', ['collection_type' => 'ebook']) }}"
-                    class="group card-interactive flex min-h-56 flex-col rounded-3xl border border-line bg-surface/90 p-6 sm:p-8 shadow-sm hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 dark:hover:border-brand-400 dark:focus-visible:outline-brand-400"
-                >
-                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 transition-transform duration-200 group-hover:scale-105 dark:bg-brand-400/15 dark:text-brand-400" aria-hidden="true">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">E-Book</span>
-                    <h3 class="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Akses Digital Tanpa Batas.</h3>
-                    <p class="mt-3 max-w-md text-sm leading-relaxed text-text-muted">
-                        Temukan ribuan karya ilmiah, buku teks perkuliahan, dan novel digital yang siap dibaca secara daring maupun diunduh.
-                    </p>
-                    <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-brand-600 transition-colors group-hover:text-brand-700 dark:text-brand-400 dark:group-hover:text-ink">
-                        Jelajahi E-Book
-                        <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7" />
-                        </svg>
-                    </span>
-                </a>
-            </div>
-
-
-        </div>
-    </section>
-
     <!-- Section 1: Buku Fisik Terbaru -->
     <section id="buku-fisik" class="py-12 sm:py-16 bg-surface border-b border-line/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -722,6 +639,94 @@
                     </a>
                 </div>
             @endif
+
+        </div>
+    </section>
+
+    <!-- Explore E-book/Keilmuan and Novel Categories (Berada di Tengah Antara Buku Fisik dan E-Book) -->
+    <section id="e-resources" class="py-16 lg:py-20 bg-gradient-to-b from-canvas via-surface/40 to-canvas relative overflow-hidden border-b border-line/60">
+        
+        <!-- Subtle Ambient Background Accents -->
+        <div class="absolute top-1/4 left-8 w-72 h-72 bg-brand-600/5 dark:bg-brand-400/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-10 right-8 w-80 h-80 bg-brand-900/5 dark:bg-brand-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            
+            <!-- Section Header (Academic Serif Title) -->
+            <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+                <div class="flex items-center justify-center gap-3 mb-3">
+                    <span class="h-px w-8 bg-brand-600/30 dark:bg-brand-400/30"></span>
+                    <span class="text-xs font-bold uppercase tracking-[0.25em] text-brand-600 dark:text-brand-400 font-sans">JELAJAHI KOLEKSI</span>
+                    <span class="h-px w-8 bg-brand-600/30 dark:bg-brand-400/30"></span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-ink font-serif tracking-tight mt-1">
+                    Dua Pilihan, Satu Kenyamanan.
+                </h2>
+                <p class="text-xs sm:text-sm text-text-muted mt-3 max-w-2xl mx-auto leading-relaxed font-sans">
+                    Nikmati kekayaan literatur melalui sentuhan langsung lembaran buku fisik atau kemudahan akses koleksi digital kapan saja.
+                </p>
+            </div>
+
+            <!-- Shape 2 Kotak dengan Elemen Tepi Parsial yang Estetik -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 max-w-5xl mx-auto">
+                <!-- Kotak 1: Buku Fisik -->
+                <a
+                    href="{{ route('catalog.index', ['collection_type' => 'physical']) }}"
+                    class="group card-interactive relative overflow-hidden flex min-h-56 flex-col rounded-3xl border border-line bg-surface/90 p-6 sm:p-8 shadow-sm hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 dark:hover:border-brand-400 dark:focus-visible:outline-brand-400 transition-all duration-300"
+                >
+                    <!-- Elemen Tepi Parsial Atas & Bawah -->
+                    <div class="absolute top-0 left-0 w-16 h-[2.5px] bg-gradient-to-r from-brand-500/80 via-brand-400/50 to-transparent pointer-events-none"></div>
+                    <div class="absolute top-0 left-0 w-[2.5px] h-16 bg-gradient-to-b from-brand-500/80 via-brand-400/50 to-transparent pointer-events-none"></div>
+                    <div class="absolute bottom-0 right-0 w-16 h-[2.5px] bg-gradient-to-l from-brand-500/60 via-brand-400/30 to-transparent pointer-events-none"></div>
+                    <div class="absolute bottom-0 right-0 w-[2.5px] h-16 bg-gradient-to-t from-brand-500/60 via-brand-400/30 to-transparent pointer-events-none"></div>
+
+                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 transition-transform duration-200 group-hover:scale-105 dark:bg-brand-400/15 dark:text-brand-400 relative z-10" aria-hidden="true">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400 relative z-10">Buku Fisik</span>
+                    <h3 class="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl relative z-10">Sentuhan Halaman Nyata.</h3>
+                    <p class="mt-3 max-w-md text-sm leading-relaxed text-text-muted relative z-10">
+                        Jelajahi koleksi cetak di rak perpustakaan Puslah dan nikmati pengalaman membaca mendalam tanpa distraksi layar.
+                    </p>
+                    <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-brand-600 transition-colors group-hover:text-brand-700 dark:text-brand-400 dark:group-hover:text-ink relative z-10">
+                        Jelajahi Buku Fisik
+                        <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7" />
+                        </svg>
+                    </span>
+                </a>
+
+                <!-- Kotak 2: E-Book -->
+                <a
+                    href="{{ route('catalog.index', ['collection_type' => 'ebook']) }}"
+                    class="group card-interactive relative overflow-hidden flex min-h-56 flex-col rounded-3xl border border-line bg-surface/90 p-6 sm:p-8 shadow-sm hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 dark:hover:border-brand-400 dark:focus-visible:outline-brand-400 transition-all duration-300"
+                >
+                    <!-- Elemen Tepi Parsial Atas & Bawah -->
+                    <div class="absolute top-0 left-0 w-16 h-[2.5px] bg-gradient-to-r from-brand-500/80 via-brand-400/50 to-transparent pointer-events-none"></div>
+                    <div class="absolute top-0 left-0 w-[2.5px] h-16 bg-gradient-to-b from-brand-500/80 via-brand-400/50 to-transparent pointer-events-none"></div>
+                    <div class="absolute bottom-0 right-0 w-16 h-[2.5px] bg-gradient-to-l from-brand-500/60 via-brand-400/30 to-transparent pointer-events-none"></div>
+                    <div class="absolute bottom-0 right-0 w-[2.5px] h-16 bg-gradient-to-t from-brand-500/60 via-brand-400/30 to-transparent pointer-events-none"></div>
+
+                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 transition-transform duration-200 group-hover:scale-105 dark:bg-brand-400/15 dark:text-brand-400 relative z-10" aria-hidden="true">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400 relative z-10">E-Book</span>
+                    <h3 class="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl relative z-10">Akses Digital Tanpa Batas.</h3>
+                    <p class="mt-3 max-w-md text-sm leading-relaxed text-text-muted relative z-10">
+                        Temukan ribuan karya ilmiah, buku teks perkuliahan, dan novel digital yang siap dibaca secara daring maupun diunduh.
+                    </p>
+                    <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-brand-600 transition-colors group-hover:text-brand-700 dark:text-brand-400 dark:group-hover:text-ink relative z-10">
+                        Jelajahi E-Book
+                        <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7 7 7-7 7" />
+                        </svg>
+                    </span>
+                </a>
+            </div>
 
         </div>
     </section>
@@ -1280,7 +1285,7 @@
         })();
 
         // ========================================================
-        // Reading Education Section: Interactive Accordion
+        // Reading Education Section: Interactive Accordion with Smooth Animation
         // ========================================================
         (function() {
             const accordionItems = document.querySelectorAll('#reading-education-accordion .edu-accordion-item');
@@ -1290,32 +1295,69 @@
                 const icon = item.querySelector('.edu-accordion-icon svg');
                 if (!trigger || !content) return;
 
+                // Smooth CSS transition
+                content.style.transition = 'max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, padding 0.35s ease';
+                content.style.overflow = 'hidden';
+
+                const isInitOpen = trigger.getAttribute('aria-expanded') === 'true';
+                if (!isInitOpen) {
+                    content.classList.remove('hidden');
+                    content.style.maxHeight = '0px';
+                    content.style.opacity = '0';
+                    content.style.paddingTop = '0px';
+                    content.style.paddingBottom = '0px';
+                    content.style.borderTopWidth = '0px';
+                } else {
+                    content.classList.remove('hidden');
+                    content.style.maxHeight = (content.scrollHeight + 40) + 'px';
+                    content.style.opacity = '1';
+                }
+
+                function closeAccordion(targetItem) {
+                    const tTrigger = targetItem.querySelector('.edu-accordion-trigger');
+                    const tContent = targetItem.querySelector('.edu-accordion-content');
+                    const tIcon = targetItem.querySelector('.edu-accordion-icon svg');
+                    if (tTrigger && tContent) {
+                        tTrigger.setAttribute('aria-expanded', 'false');
+                        tContent.style.maxHeight = '0px';
+                        tContent.style.opacity = '0';
+                        tContent.style.paddingTop = '0px';
+                        tContent.style.paddingBottom = '0px';
+                        tContent.style.borderTopWidth = '0px';
+                        if (tIcon) tIcon.classList.remove('rotate-180');
+                    }
+                }
+
+                function openAccordion(targetItem) {
+                    const tTrigger = targetItem.querySelector('.edu-accordion-trigger');
+                    const tContent = targetItem.querySelector('.edu-accordion-content');
+                    const tIcon = targetItem.querySelector('.edu-accordion-icon svg');
+                    if (tTrigger && tContent) {
+                        tTrigger.setAttribute('aria-expanded', 'true');
+                        tContent.style.paddingTop = '';
+                        tContent.style.paddingBottom = '';
+                        tContent.style.borderTopWidth = '';
+                        tContent.style.maxHeight = (tContent.scrollHeight + 60) + 'px';
+                        tContent.style.opacity = '1';
+                        if (tIcon) tIcon.classList.add('rotate-180');
+                    }
+                }
+
                 trigger.addEventListener('click', function() {
                     const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
-                    
-                    // Close all other items for a clean single-open behavior
+
+                    // Close all other items
                     accordionItems.forEach(otherItem => {
                         if (otherItem !== item) {
-                            const otherTrigger = otherItem.querySelector('.edu-accordion-trigger');
-                            const otherContent = otherItem.querySelector('.edu-accordion-content');
-                            const otherIcon = otherItem.querySelector('.edu-accordion-icon svg');
-                            if (otherTrigger && otherContent) {
-                                otherTrigger.setAttribute('aria-expanded', 'false');
-                                otherContent.classList.add('hidden');
-                                if (otherIcon) otherIcon.classList.remove('rotate-180');
-                            }
+                            closeAccordion(otherItem);
                         }
                     });
 
                     // Toggle current item
                     if (isExpanded) {
-                        trigger.setAttribute('aria-expanded', 'false');
-                        content.classList.add('hidden');
-                        if (icon) icon.classList.remove('rotate-180');
+                        closeAccordion(item);
                     } else {
-                        trigger.setAttribute('aria-expanded', 'true');
-                        content.classList.remove('hidden');
-                        if (icon) icon.classList.add('rotate-180');
+                        openAccordion(item);
                     }
                 });
             });

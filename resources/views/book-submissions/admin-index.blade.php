@@ -7,8 +7,8 @@
             <p class="text-xs text-text-muted mt-1">Kelola usulan pengadaan buku baru dan naskah karya mandiri dari para anggota.</p>
         </div>
         <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20">
+                <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
                 {{ $pendingCount }} Menunggu Review
             </span>
         </div>
@@ -21,13 +21,13 @@
             <a href="{{ route('book-submissions.admin-index') }}" class="px-3 py-1.5 rounded-xl font-semibold transition-colors {{ empty($currentStatus) ? 'bg-brand-600 text-white' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}">
                 Semua
             </a>
-            <a href="{{ route('book-submissions.admin-index', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-xl font-semibold transition-colors {{ $currentStatus === 'pending' ? 'bg-amber-600 text-white' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}">
+            <a href="{{ route('book-submissions.admin-index', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-xl font-semibold transition-colors {{ $currentStatus === 'pending' ? 'bg-brand-600 text-white' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}">
                 Menunggu ({{ $pendingCount }})
             </a>
-            <a href="{{ route('book-submissions.admin-index', ['status' => 'approved']) }}" class="px-3 py-1.5 rounded-xl font-semibold transition-colors {{ $currentStatus === 'approved' ? 'bg-emerald-600 text-white' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}">
+            <a href="{{ route('book-submissions.admin-index', ['status' => 'approved']) }}" class="px-3 py-1.5 rounded-xl font-semibold transition-colors {{ $currentStatus === 'approved' ? 'bg-brand-600 text-white' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}">
                 Disetujui ({{ $approvedCount }})
             </a>
-            <a href="{{ route('book-submissions.admin-index', ['status' => 'rejected']) }}" class="px-3 py-1.5 rounded-xl font-semibold transition-colors {{ $currentStatus === 'rejected' ? 'bg-rose-600 text-white' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}">
+            <a href="{{ route('book-submissions.admin-index', ['status' => 'rejected']) }}" class="px-3 py-1.5 rounded-xl font-semibold transition-colors {{ $currentStatus === 'rejected' ? 'bg-brand-600 text-white' : 'text-text-muted hover:text-ink hover:bg-surface-soft' }}">
                 Ditolak ({{ $rejectedCount }})
             </a>
         </div>
@@ -69,121 +69,99 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="border-b border-line bg-surface-soft/60 text-text-muted uppercase text-[10px] font-bold tracking-wider">
-                            <th class="py-3 px-4">Pemohon</th>
-                            <th class="py-3 px-4">Judul &amp; Penulis</th>
-                            <th class="py-3 px-4">Tipe</th>
-                            <th class="py-3 px-4">Lampiran</th>
-                            <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4">Tanggal</th>
-                            <th class="py-3 px-4 text-right">Aksi</th>
+                        <tr class="border-b border-line bg-surface-soft/60 text-text-muted uppercase text-[10px] font-bold tracking-wider font-mono">
+                            <th class="py-3.5 px-4">Pemohon</th>
+                            <th class="py-3.5 px-4">Judul Buku</th>
+                            <th class="py-3.5 px-4">Penulis</th>
+                            <th class="py-3.5 px-4">Kategori</th>
+                            <th class="py-3.5 px-4">Status</th>
+                            <th class="py-3.5 px-4">Tanggal</th>
+                            <th class="py-3.5 px-4 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">
                         @foreach ($submissions as $item)
                             <tr class="hover:bg-surface-soft/40 transition-colors">
-                                <!-- Pemohon -->
+                                <!-- Pemohon (Avatar + Nama Saja, Tanpa Email Sesuai Permintaan) -->
                                 <td class="py-3.5 px-4 font-medium text-ink">
-                                    <div class="flex items-center gap-2">
-                                        <div class="w-7 h-7 rounded-full bg-brand-500/10 text-brand-600 font-bold flex items-center justify-center text-[10px] shrink-0">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold flex items-center justify-center text-xs shrink-0 border border-brand-500/20">
                                             {{ strtoupper(substr($item->user?->name ?? 'A', 0, 2)) }}
                                         </div>
-                                        <div>
-                                            <p class="font-bold text-ink">{{ $item->user?->name ?? 'Anggota' }}</p>
-                                            <p class="text-[10px] text-text-muted">{{ $item->user?->email }}</p>
-                                        </div>
+                                        <p class="font-bold text-ink text-xs sm:text-sm">{{ $item->user?->name ?? 'Anggota' }}</p>
                                     </div>
                                 </td>
 
-                                <!-- Judul & Penulis -->
+                                <!-- Judul Buku (Terpisah) -->
                                 <td class="py-3.5 px-4">
-                                    <p class="font-bold text-ink">{{ $item->title }}</p>
-                                    <p class="text-[11px] text-text-muted">Penulis: {{ $item->author }}</p>
-                                    @if ($item->category)
-                                        <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-surface-soft text-[10px] text-text-muted border border-line">
-                                            {{ $item->category }}
-                                        </span>
-                                    @endif
+                                    <p class="font-bold text-ink text-xs sm:text-sm">{{ $item->title }}</p>
                                     @if ($item->isbn)
-                                        <span class="text-[10px] text-text-muted ml-1">ISBN: {{ $item->isbn }}</span>
+                                        <p class="text-[10px] text-text-muted font-mono mt-0.5">ISBN: {{ $item->isbn }}</p>
                                     @endif
                                 </td>
 
-                                <!-- Tipe -->
-                                <td class="py-3.5 px-4">
-                                    @if ($item->type === 'self_written')
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20">
-                                            Karya Sendiri
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
-                                            Usulan Pengadaan
-                                        </span>
-                                    @endif
+                                <!-- Penulis (Terpisah) -->
+                                <td class="py-3.5 px-4 text-text-muted text-xs">
+                                    {{ $item->author }}
                                 </td>
 
-                                <!-- Lampiran -->
+                                <!-- Kategori (Terpisah) -->
                                 <td class="py-3.5 px-4">
-                                    @if ($item->file_path)
-                                        <a href="{{ asset('storage/' . $item->file_path) }}" target="_blank" download class="inline-flex items-center gap-1 text-brand-600 hover:underline font-semibold">
-                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                            </svg>
-                                            <span>Unduh File</span>
-                                        </a>
-                                    @else
-                                        <span class="text-text-muted">-</span>
-                                    @endif
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-surface-soft text-[10px] font-medium text-text-muted border border-line">
+                                        {{ $item->category ?: 'Umum' }}
+                                    </span>
                                 </td>
 
                                 <!-- Status -->
                                 <td class="py-3.5 px-4">
                                     @if ($item->status === 'approved')
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                                             Disetujui
                                         </span>
                                     @elseif ($item->status === 'rejected')
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
                                             Ditolak
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-brand-500/10 text-brand-700 dark:text-brand-300 border border-brand-500/20">
                                             Menunggu
                                         </span>
                                     @endif
                                 </td>
 
                                 <!-- Tanggal -->
-                                <td class="py-3.5 px-4 text-text-muted text-[11px]">
+                                <td class="py-3.5 px-4 text-text-muted text-[11px] font-mono">
                                     {{ $item->created_at->format('d M Y') }}
                                 </td>
 
-                                <!-- Aksi -->
+                                <!-- Aksi (Custom Modal Trigger) -->
                                 <td class="py-3.5 px-4 text-right">
                                     @if ($item->status === 'pending')
                                         <div class="flex items-center justify-end gap-1.5">
-                                            <!-- Approve Button Form -->
-                                            <form method="POST" action="{{ route('book-submissions.admin-update', $item) }}" class="inline">
-                                                @csrf
-                                                @method('PUT')
-                                                <input type="hidden" name="status" value="approved">
-                                                <button type="submit" onclick="return confirm('Setujui pengajuan buku ini?')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[10px] transition-colors cursor-pointer" title="Setujui Pengajuan">
-                                                    Setujui
-                                                </button>
-                                            </form>
+                                            <button
+                                                type="button"
+                                                class="btn-open-approve px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] transition-colors cursor-pointer shadow-2xs"
+                                                data-id="{{ $item->id }}"
+                                                data-title="{{ $item->title }}"
+                                                data-action="{{ route('book-submissions.admin-update', $item) }}"
+                                                title="Setujui Pengajuan"
+                                            >
+                                                Setujui
+                                            </button>
 
-                                            <!-- Reject Button Form -->
-                                            <form method="POST" action="{{ route('book-submissions.admin-update', $item) }}" class="inline">
-                                                @csrf
-                                                @method('PUT')
-                                                <input type="hidden" name="status" value="rejected">
-                                                <button type="submit" onclick="return confirm('Tolak pengajuan buku ini?')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[10px] transition-colors cursor-pointer" title="Tolak Pengajuan">
-                                                    Tolak
-                                                </button>
-                                            </form>
+                                            <button
+                                                type="button"
+                                                class="btn-open-reject px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] transition-colors cursor-pointer shadow-2xs"
+                                                data-id="{{ $item->id }}"
+                                                data-title="{{ $item->title }}"
+                                                data-action="{{ route('book-submissions.admin-update', $item) }}"
+                                                title="Tolak Pengajuan"
+                                            >
+                                                Tolak
+                                            </button>
                                         </div>
                                     @else
-                                        <span class="text-[10px] text-text-muted">Selesai</span>
+                                        <span class="text-[11px] text-text-muted font-medium">Selesai</span>
                                     @endif
                                 </td>
                             </tr>
@@ -199,5 +177,198 @@
             @endif
         @endif
     </div>
+
+    <!-- Custom Modal: Setujui Pengajuan Buku (dengan Notes) -->
+    <div id="modal-submission-approve" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 hidden opacity-0 transition-opacity duration-200">
+        <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl transform transition-transform scale-95 duration-200" id="modal-submission-approve-card">
+            <div class="flex items-center gap-3 border-b border-line pb-4 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-ink">Setujui Pengajuan Buku</h3>
+                    <p class="text-xs text-text-muted mt-0.5">Konfirmasi pengadaan fisik ke dalam katalog perpustakaan</p>
+                </div>
+            </div>
+
+            <form id="form-submission-approve" method="POST" action="">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="status" value="approved">
+
+                <div class="space-y-3.5 py-1 text-xs">
+                    <div class="p-3 rounded-xl bg-surface-soft/60 border border-line/60">
+                        <p class="text-[10px] text-text-muted uppercase tracking-wider font-mono">Buku yang Diajukan</p>
+                        <p id="approve-modal-book-title" class="font-serif text-sm font-semibold text-ink line-clamp-2 mt-0.5"></p>
+                    </div>
+
+                    <div>
+                        <label for="approve_admin_notes" class="block text-xs font-semibold text-ink mb-1.5">
+                            Catatan Petugas <span class="text-text-muted font-normal text-[11px]">(Opsional)</span>
+                        </label>
+                        <textarea
+                            id="approve_admin_notes"
+                            name="admin_notes"
+                            rows="3"
+                            placeholder="Tuliskan catatan verifikasi atau estimasi pengadaan buku..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface text-ink text-xs focus:outline-2 focus:outline-focus leading-relaxed"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-4 mt-4 border-t border-line">
+                    <button
+                        type="button"
+                        id="btn-close-approve-modal"
+                        class="px-4 py-2 rounded-xl border border-line bg-surface text-xs font-semibold text-ink hover:bg-surface-soft transition-colors cursor-pointer"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="submit"
+                        class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+                    >
+                        Ya, Setujui Pengajuan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Modal: Tolak Pengajuan Buku (dengan Alasan / Notes) -->
+    <div id="modal-submission-reject" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 hidden opacity-0 transition-opacity duration-200">
+        <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl transform transition-transform scale-95 duration-200" id="modal-submission-reject-card">
+            <div class="flex items-center gap-3 border-b border-line pb-4 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-ink">Tolak Pengajuan Buku</h3>
+                    <p class="text-xs text-text-muted mt-0.5">Sampaikan alasan penolakan secara jelas kepada pemohon</p>
+                </div>
+            </div>
+
+            <form id="form-submission-reject" method="POST" action="">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="status" value="rejected">
+
+                <div class="space-y-3.5 py-1 text-xs">
+                    <div class="p-3 rounded-xl bg-surface-soft/60 border border-line/60">
+                        <p class="text-[10px] text-text-muted uppercase tracking-wider font-mono">Buku yang Diajukan</p>
+                        <p id="reject-modal-book-title" class="font-serif text-sm font-semibold text-ink line-clamp-2 mt-0.5"></p>
+                    </div>
+
+                    <div>
+                        <label for="reject_admin_notes" class="block text-xs font-semibold text-ink mb-1.5">
+                            Alasan Penolakan <span class="text-danger-fg">*</span>
+                        </label>
+                        <textarea
+                            id="reject_admin_notes"
+                            name="admin_notes"
+                            rows="3"
+                            required
+                            placeholder="Tuliskan alasan penolakan (misal: stok fisik sudah tersedia, buku di luar cakupan literasi, dll)..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface text-ink text-xs focus:outline-2 focus:outline-focus leading-relaxed"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-4 mt-4 border-t border-line">
+                    <button
+                        type="button"
+                        id="btn-close-reject-modal"
+                        class="px-4 py-2 rounded-xl border border-line bg-surface text-xs font-semibold text-ink hover:bg-surface-soft transition-colors cursor-pointer"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="submit"
+                        class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+                    >
+                        Tolak Pengajuan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Modal Approve Logic
+        const modalApprove = document.getElementById('modal-submission-approve');
+        const cardApprove = document.getElementById('modal-submission-approve-card');
+        const formApprove = document.getElementById('form-submission-approve');
+        const titleApprove = document.getElementById('approve-modal-book-title');
+        const btnCloseApprove = document.getElementById('btn-close-approve-modal');
+
+        document.querySelectorAll('.btn-open-approve').forEach(btn => {
+            btn.addEventListener('click', function() {
+                formApprove.action = this.dataset.action;
+                titleApprove.textContent = this.dataset.title;
+                modalApprove.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    modalApprove.classList.remove('opacity-0');
+                    cardApprove.classList.remove('scale-95');
+                    cardApprove.classList.add('scale-100');
+                });
+            });
+        });
+
+        const closeApproveModal = () => {
+            modalApprove.classList.add('opacity-0');
+            cardApprove.classList.remove('scale-100');
+            cardApprove.classList.add('scale-95');
+            setTimeout(() => modalApprove.classList.add('hidden'), 200);
+        };
+
+        if (btnCloseApprove) btnCloseApprove.addEventListener('click', closeApproveModal);
+        if (modalApprove) {
+            modalApprove.addEventListener('click', (e) => {
+                if (e.target === modalApprove) closeApproveModal();
+            });
+        }
+
+        // Modal Reject Logic
+        const modalReject = document.getElementById('modal-submission-reject');
+        const cardReject = document.getElementById('modal-submission-reject-card');
+        const formReject = document.getElementById('form-submission-reject');
+        const titleReject = document.getElementById('reject-modal-book-title');
+        const btnCloseReject = document.getElementById('btn-close-reject-modal');
+
+        document.querySelectorAll('.btn-open-reject').forEach(btn => {
+            btn.addEventListener('click', function() {
+                formReject.action = this.dataset.action;
+                titleReject.textContent = this.dataset.title;
+                modalReject.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    modalReject.classList.remove('opacity-0');
+                    cardReject.classList.remove('scale-95');
+                    cardReject.classList.add('scale-100');
+                });
+            });
+        });
+
+        const closeRejectModal = () => {
+            modalReject.classList.add('opacity-0');
+            cardReject.classList.remove('scale-100');
+            cardReject.classList.add('scale-95');
+            setTimeout(() => modalReject.classList.add('hidden'), 200);
+        };
+
+        if (btnCloseReject) btnCloseReject.addEventListener('click', closeRejectModal);
+        if (modalReject) {
+            modalReject.addEventListener('click', (e) => {
+                if (e.target === modalReject) closeRejectModal();
+            });
+        }
+    });
+</script>
+@endpush
 </x-layouts.app>

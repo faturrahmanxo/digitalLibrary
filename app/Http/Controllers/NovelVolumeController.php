@@ -132,7 +132,7 @@ class NovelVolumeController extends Controller
             throw $exception;
         }
 
-        return to_route('books.volumes.index', $book)
+        return to_route('books.volumes.edit', [$book, $volume])
             ->with('success', 'Data volume berhasil diperbarui.');
     }
 

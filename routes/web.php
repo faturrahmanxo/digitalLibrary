@@ -101,6 +101,9 @@ Route::middleware(['auth', EnsureActiveInternalUser::class])->group(function () 
     Route::resource('members', MemberController::class)->withTrashed(['show', 'edit', 'update']);
 
     Route::get('/borrowings', [BorrowingController::class, 'index'])->name('borrowings.index');
+    Route::get('/borrowings/export/excel', [BorrowingController::class, 'exportExcel'])->name('borrowings.export.excel');
+    Route::get('/borrowings/export/pdf', [BorrowingController::class, 'exportPdf'])->name('borrowings.export.pdf');
+    Route::post('/borrowings/bulk-return', [BorrowingController::class, 'bulkReturn'])->name('borrowings.bulk-return');
     Route::get('/borrowings/create', [BorrowingController::class, 'create'])->name('borrowings.create');
     Route::post('/borrowings', [BorrowingController::class, 'store'])->name('borrowings.store');
     Route::get('/borrowings/{borrowing}', [BorrowingController::class, 'show'])->name('borrowings.show');
@@ -109,4 +112,7 @@ Route::middleware(['auth', EnsureActiveInternalUser::class])->group(function () 
     Route::post('/borrowings/{borrowing}/reject', [BorrowingController::class, 'reject'])->name('borrowings.reject');
     Route::post('/borrowings/{borrowing}/cancel', [BorrowingController::class, 'cancel'])->name('borrowings.cancel');
     Route::post('/borrowings/{borrowing}/return', [BorrowingController::class, 'returnBorrowing'])->name('borrowings.return');
+    Route::post('/borrowings/{borrowing}/request-extension', [BorrowingController::class, 'requestExtension'])->name('borrowings.request-extension');
+    Route::post('/borrowings/{borrowing}/approve-extension', [BorrowingController::class, 'approveExtension'])->name('borrowings.approve-extension');
+    Route::post('/borrowings/{borrowing}/reject-extension', [BorrowingController::class, 'rejectExtension'])->name('borrowings.reject-extension');
 });

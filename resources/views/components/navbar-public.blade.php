@@ -10,12 +10,15 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 h-16 relative flex items-center justify-between gap-2 sm:gap-3">
         
         <!-- Brand Lockup -->
-        <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0 group focus-visible:outline-2 focus-visible:outline-focus rounded-xl">
-            <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-8 w-auto object-contain dark:brightness-0 dark:invert transition-transform duration-200 group-hover:scale-[1.02]">
+        <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0 group focus-visible:outline-2 focus-visible:outline-focus rounded-xl">
+            <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-6 sm:h-6.5 w-auto object-contain dark:brightness-0 dark:invert transition-transform duration-200 group-hover:scale-[1.02]">
+            <span class="hidden sm:inline-block border-l border-line/80 pl-2 text-[11px] font-medium text-text-muted tracking-tight leading-none">
+                Perpustakaan Bismillah
+            </span>
         </a>
 
         <!-- Desktop Navigation Links (Centered: Beranda, Buku Fisik, E-Book) -->
-        <nav class="hidden lg:flex items-center gap-1.5 text-[13px] font-semibold absolute left-1/2 -translate-x-1/2" aria-label="Navigasi Utama">
+        <nav class="hidden md:flex items-center gap-1.5 text-[13px] font-semibold absolute left-1/2 -translate-x-1/2" aria-label="Navigasi Utama">
             <!-- Beranda -->
             <a
                 href="{{ route('home') }}"
@@ -41,22 +44,22 @@
             </a>
         </nav>
 
-        <!-- Right Side Controls: Theme Toggle, Auth, Mobile Toggle (Search icon removed) -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Right Side Controls: Theme Toggle, Auth, Mobile Toggle -->
+        <div class="flex items-center gap-1.5">
             
             <!-- Theme Toggle with Smooth Rotational Flipping Animation -->
             <button
                 type="button"
                 id="theme-toggle-btn"
-                class="p-2 rounded-xl border border-line/70 dark:border-white/10 bg-white/50 dark:bg-white/5 backdrop-blur-md text-text-muted hover:text-ink hover:bg-white/80 dark:hover:bg-white/10 active:scale-90 transition-all cursor-pointer overflow-hidden focus-visible:outline-2 focus-visible:outline-focus shadow-2xs"
+                class="p-1.5 rounded-lg border border-line/70 dark:border-white/10 bg-white/50 dark:bg-white/5 backdrop-blur-md text-text-muted hover:text-ink hover:bg-white/80 dark:hover:bg-white/10 active:scale-90 transition-all cursor-pointer overflow-hidden focus-visible:outline-2 focus-visible:outline-focus shadow-2xs"
                 title="Ganti Tema (Gelap / Terang)"
                 aria-label="Ganti Tema"
             >
-                <div class="relative w-4.5 h-4.5 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-amber-400 absolute transition-all duration-400 ease-out transform dark:rotate-0 dark:scale-100 dark:opacity-100 -rotate-90 scale-0 opacity-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="relative w-4 h-4 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-amber-400 absolute transition-all duration-400 ease-out transform dark:rotate-0 dark:scale-100 dark:opacity-100 -rotate-90 scale-0 opacity-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
-                    <svg class="w-4 h-4 text-ink absolute transition-all duration-400 ease-out transform dark:rotate-90 dark:scale-0 dark:opacity-0 rotate-0 scale-100 opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3.5 h-3.5 text-ink absolute transition-all duration-400 ease-out transform dark:rotate-90 dark:scale-0 dark:opacity-0 rotate-0 scale-100 opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                     </svg>
                 </div>
@@ -65,11 +68,11 @@
             <!-- Authentication Area -->
             @auth
                 @if ($currentUser->isAdmin() || $currentUser->isPetugas())
-                    <!-- Admin / Petugas: Direct Dashboard Navigation & Single-Click Logout (Tanpa Dropdown) -->
-                    <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Admin / Petugas: Direct Dashboard Navigation & Single-Click Logout -->
+                    <div class="flex items-center gap-1.5">
                         <a
                             href="{{ route('dashboard') }}"
-                            class="flex items-center gap-2 p-1 pl-1.5 pr-2.5 sm:pr-3 rounded-full border border-line/70 dark:border-white/15 bg-white/60 dark:bg-white/5 backdrop-blur-md hover:bg-white/90 dark:hover:bg-white/10 transition-all shadow-xs group focus-visible:outline-2 focus-visible:outline-focus"
+                            class="flex items-center gap-1.5 py-0.5 pl-1 pr-2 rounded-full border border-line/70 dark:border-white/15 bg-white/60 dark:bg-white/5 backdrop-blur-md hover:bg-white/90 dark:hover:bg-white/10 transition-all shadow-xs group focus-visible:outline-2 focus-visible:outline-focus"
                             title="Buka Dashboard Pengelola"
                             aria-label="Buka Dashboard Pengelola ({{ $currentUser->name }})"
                         >
@@ -78,21 +81,21 @@
                                     src="{{ asset('storage/' . $currentUser->profile_photo_path) }}"
                                     alt=""
                                     aria-hidden="true"
-                                    class="h-7 w-7 sm:h-8 sm:w-8 rounded-full object-cover ring-1 ring-brand-500/20"
+                                    class="h-6 w-6 rounded-full object-cover ring-1 ring-brand-500/20"
                                 >
                             @else
-                                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 font-bold text-xs flex items-center justify-center shrink-0">
+                                <div class="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 font-bold text-[10px] flex items-center justify-center shrink-0">
                                     {{ strtoupper(substr($currentUser->name, 0, 2)) }}
                                 </div>
                             @endif
-                            <div class="flex items-center text-left min-w-0 pr-1">
-                                <span class="text-xs font-bold text-ink group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                            <div class="flex items-center text-left min-w-0 pr-0.5">
+                                <span class="text-[11px] font-bold text-ink group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                                     {{ $currentUser->isAdmin() ? 'Admin' : ($currentUser->isPetugas() ? 'Petugas' : $currentUser->role_label) }}
                                 </span>
                             </div>
-                            <span class="inline-flex items-center justify-center text-brand-600 dark:text-brand-400 ml-1 pl-2 border-l border-line/60" title="Dashboard">
+                            <span class="inline-flex items-center justify-center text-brand-600 dark:text-brand-400 ml-0.5 pl-1.5 border-l border-line/60" title="Dashboard">
                                 <span class="sr-only">Dashboard &rarr;</span>
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                                 </svg>
                             </span>
@@ -102,11 +105,11 @@
                             @csrf
                             <button
                                 type="submit"
-                                class="p-2 sm:px-3 sm:py-2 rounded-xl border border-line/70 dark:border-white/15 bg-white/60 dark:bg-white/5 backdrop-blur-md text-text-muted hover:text-danger-fg hover:border-danger-fg/30 hover:bg-danger-bg shadow-xs transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+                                class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-line/70 dark:border-white/15 bg-white/60 dark:bg-white/5 backdrop-blur-md text-text-muted hover:text-danger-fg hover:border-danger-fg/30 hover:bg-danger-bg shadow-xs transition-all text-[11px] font-semibold flex items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
                                 title="Keluar dari akun"
                                 aria-label="Keluar dari akun"
                             >
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                                 </svg>
                                 <span class="hidden lg:inline">Keluar</span>
@@ -122,24 +125,24 @@
                             aria-expanded="false"
                             aria-haspopup="true"
                             aria-label="Menu akun pengguna"
-                            class="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full border border-line/70 dark:border-white/15 bg-white/60 dark:bg-white/5 backdrop-blur-md hover:bg-white/90 dark:hover:bg-white/10 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-focus shadow-xs"
+                            class="flex items-center gap-1.5 py-0.5 pl-1 pr-2 rounded-full border border-line/70 dark:border-white/15 bg-white/60 dark:bg-white/5 backdrop-blur-md hover:bg-white/90 dark:hover:bg-white/10 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-focus shadow-xs"
                         >
                             @if ($currentUser->profile_photo_path)
                                 <img
                                     src="{{ asset('storage/' . $currentUser->profile_photo_path) }}"
                                     alt=""
                                     aria-hidden="true"
-                                    class="h-8 w-8 rounded-full object-cover"
+                                    class="h-6 w-6 rounded-full object-cover"
                                 >
                             @else
-                                <div class="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-400 font-bold text-xs flex items-center justify-center">
+                                <div class="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-400 font-bold text-[10px] flex items-center justify-center">
                                     {{ strtoupper(substr($currentUser->name, 0, 2)) }}
                                 </div>
                             @endif
-                            <span class="hidden md:inline text-xs font-semibold text-ink max-w-[100px] truncate">
+                            <span class="hidden md:inline text-[11px] font-semibold text-ink max-w-[90px] truncate">
                                 {{ $currentUser->name }}
                             </span>
-                            <svg id="nav-user-chevron" class="w-3.5 h-3.5 text-text-muted mr-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg id="nav-user-chevron" class="w-3 h-3 text-text-muted mr-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
@@ -198,34 +201,33 @@
                 <!-- Guest: Tombol Masuk -->
                 <a
                     href="{{ route('login') }}"
-                    class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm hover:shadow transition-all duration-200 focus-visible:outline-2 focus-visible:outline-focus"
+                    class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold shadow-sm hover:shadow transition-all duration-200 focus-visible:outline-2 focus-visible:outline-focus"
                 >
                     Masuk
                 </a>
             @endauth
 
-            <!-- Mobile Hamburger Toggle Button -->
+            <!-- Mobile Fries Menu Toggle Button (Animated, ukuran seragam dengan tombol kanan atas) -->
             <button
                 type="button"
                 id="nav-mobile-toggle-btn"
                 aria-expanded="false"
                 aria-controls="nav-mobile-drawer"
                 aria-label="Buka navigasi mobile"
-                class="lg:hidden p-2.5 rounded-xl border border-line bg-surface hover:bg-surface-soft text-text-muted hover:text-ink active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+                class="group md:hidden p-1.5 rounded-lg border border-line/70 dark:border-white/10 bg-white/50 dark:bg-white/5 backdrop-blur-md text-text-muted hover:text-ink hover:bg-white/80 dark:hover:bg-white/10 active:scale-90 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-focus shadow-2xs"
             >
-                <svg id="hamburger-icon-open" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-                <svg id="hamburger-icon-close" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <span class="relative flex flex-col justify-center items-end w-4 h-4 gap-[3px]" aria-hidden="true">
+                    <span class="fries-line-1 block h-[1.75px] w-4 rounded-full bg-current transition-all duration-300 ease-out origin-center group-aria-expanded:translate-y-[4.75px] group-aria-expanded:rotate-45"></span>
+                    <span class="fries-line-2 block h-[1.75px] w-2.5 rounded-full bg-current transition-all duration-200 ease-out group-aria-expanded:opacity-0 group-aria-expanded:scale-x-0"></span>
+                    <span class="fries-line-3 block h-[1.75px] w-4 rounded-full bg-current transition-all duration-300 ease-out origin-center group-aria-expanded:-translate-y-[4.75px] group-aria-expanded:-rotate-45"></span>
+                </span>
             </button>
         </div>
     </div>
 </header>
 
     <!-- Mobile Navigation Drawer -->
-    <div id="nav-mobile-drawer" class="hidden fixed inset-0 z-50 w-screen opacity-0 transition-opacity duration-200 ease-out motion-reduce:transition-none lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi mobile" aria-hidden="true">
+    <div id="nav-mobile-drawer" class="hidden fixed inset-0 z-50 w-screen opacity-0 transition-opacity duration-200 ease-out motion-reduce:transition-none md:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi mobile" aria-hidden="true">
         <!-- Backdrop -->
         <div id="nav-mobile-backdrop" class="fixed inset-0 bg-black/60 opacity-0 backdrop-blur-xs transition-opacity duration-200 ease-out motion-reduce:transition-none cursor-pointer"></div>
 
@@ -545,7 +547,7 @@
             mobileCloseTimeout = window.setTimeout(() => {
                 if (mobileDrawer.getAttribute('aria-hidden') === 'true') {
                     mobileDrawer.classList.add('hidden');
-                    if (mobileToggleBtn && window.innerWidth < 1024) mobileToggleBtn.focus();
+                    if (mobileToggleBtn && window.innerWidth < 768) mobileToggleBtn.focus();
                 }
             }, closeDelay);
         }
@@ -583,7 +585,7 @@
         }
 
         window.addEventListener('resize', function () {
-            if (window.innerWidth >= 1024 && mobileDrawer?.getAttribute('aria-hidden') === 'false') {
+            if (window.innerWidth >= 768 && mobileDrawer?.getAttribute('aria-hidden') === 'false') {
                 closeMobileDrawer();
             }
         });

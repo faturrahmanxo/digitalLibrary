@@ -40,6 +40,18 @@ class Borrowing extends Model
 
     public const LOAN_TYPE_DIGITAL = 'digital';
 
+    public const CATEGORY_STANDARD = 'standard';
+
+    public const CATEGORY_SPECIAL = 'special';
+
+    public const CATEGORY_DIRECT = 'direct';
+
+    public const EXTENSION_PENDING = 'pending';
+
+    public const EXTENSION_APPROVED = 'approved';
+
+    public const EXTENSION_REJECTED = 'rejected';
+
     protected $fillable = [
         'transaction_code',
         'book_id',
@@ -53,6 +65,9 @@ class Borrowing extends Model
         'member_id',
         'member_name_snapshot',
         'loan_type',
+        'borrow_category',
+        'requested_duration_days',
+        'special_reason',
         'borrowed_at',
         'due_at',
         'due_date',
@@ -62,6 +77,12 @@ class Borrowing extends Model
         'payload_hash',
         'notes',
         'rejection_reason',
+        'extension_status',
+        'extension_days',
+        'extension_reason',
+        'extension_requested_at',
+        'extension_approved_by',
+        'extension_approved_at',
         'is_direct_borrow',
     ];
 
@@ -73,6 +94,10 @@ class Borrowing extends Model
             'due_date' => 'date',
             'returned_at' => 'datetime',
             'approved_at' => 'datetime',
+            'extension_requested_at' => 'datetime',
+            'extension_approved_at' => 'datetime',
+            'requested_duration_days' => 'integer',
+            'extension_days' => 'integer',
             'is_direct_borrow' => 'boolean',
         ];
     }

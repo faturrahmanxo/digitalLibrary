@@ -146,7 +146,7 @@
 
                     <!-- Switch to Register -->
                     <p class="text-center text-xs text-text-muted pt-2">
-                        Belum memiliki akun Litera?
+                        Belum memiliki akun Puslah?
                         <a href="{{ route('register') }}" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">Daftar di sini</a>
                     </p>
                 </form>
@@ -154,7 +154,7 @@
 
             <!-- Clean Minimalist Footer -->
             <div class="pt-4 text-xs text-text-muted/80">
-                <p>&copy; <span class="font-year font-bold">{{ date('Y') }}</span> Litera Perpustakaan Digital</p>
+                <p>&copy; <span class="font-year font-bold">{{ date('Y') }}</span> Puslah · Perpustakaan Bismillah</p>
             </div>
         </div>
     </div>

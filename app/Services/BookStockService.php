@@ -72,12 +72,15 @@ class BookStockService
                 'volume_label' => $data['volume_label'] ?? null,
                 'volume_number' => isset($data['volume_number']) && $data['volume_number'] !== '' ? (int) $data['volume_number'] : null,
                 'edition' => $data['edition'] ?? null,
+                'language' => $data['language'] ?? null,
+                'physical_description' => $data['physical_description'] ?? null,
                 'title' => trim((string) $data['title']),
                 'author' => trim((string) $data['author']),
                 'collection_type' => $collectionType,
                 'description' => $data['description'] ?? null,
                 'synopsis' => $data['synopsis'] ?? null,
                 'isbn' => isset($data['isbn']) && trim((string) $data['isbn']) !== '' ? trim((string) $data['isbn']) : null,
+                'ddc_number' => isset($data['ddc_number']) && trim((string) $data['ddc_number']) !== '' ? trim((string) $data['ddc_number']) : null,
                 'publisher' => $publisherName,
                 'publication_year' => isset($data['publication_year']) && $data['publication_year'] !== '' ? (int) $data['publication_year'] : null,
                 'stock_total' => $stockTotal,
@@ -146,8 +149,8 @@ class BookStockService
             $isPhysical = $newCollectionType === 'physical';
             $isEbook = in_array($newCollectionType, ['ebook', 'e-book'], true);
 
-            $oldTotal = (int) $lockedBook->stock_total;
-            $oldAvailable = (int) $lockedBook->stock_available;
+            $oldTotal = (int) ($lockedBook->total_copies ?? $lockedBook->stock_total ?? 0);
+            $oldAvailable = (int) ($lockedBook->available_copies ?? $lockedBook->stock_available ?? 0);
             $newTotal = (int) ($data['stock_total'] ?? $data['total_copies'] ?? $oldTotal);
 
             if ($newTotal < 0) {
@@ -163,20 +166,8 @@ class BookStockService
                 ]);
             }
 
-            $delta = $newTotal - $oldTotal;
-            $newAvailable = $oldAvailable + $delta;
-
-            if ($newAvailable < 0) {
-                throw ValidationException::withMessages([
-                    'stock_total' => 'Total stok tidak dapat dikurangi karena sebagian eksemplar sedang dipinjam.',
-                ]);
-            }
-
-            if ($newAvailable > $newTotal) {
-                throw ValidationException::withMessages([
-                    'stock_total' => 'Stok tersedia tidak boleh melebihi stok total.',
-                ]);
-            }
+            // Preserved invariant: available = total - borrowed - reserved
+            $newAvailable = max(0, min($newTotal, $newTotal - $minRequired));
 
             $newDigitalLicenseCount = $isEbook
                 ? (int) ($data['digital_license_count'] ?? $lockedBook->digital_license_count)
@@ -211,8 +202,13 @@ class BookStockService
                 ]);
             }
 
-            $digitalLendingAllowed = $isEbook
-                && (bool) ($data['digital_lending_allowed'] ?? $lockedBook->digital_lending_allowed);
+            if (array_key_exists('digital_lending_allowed', $data)) {
+                $digitalLendingAllowed = $isEbook && (bool) $data['digital_lending_allowed'];
+            } else {
+                // Jika tidak dikirim eksplisit dari form web dan tidak ada file lokal, jangan paksa wajib unggah PDF/EPUB
+                $hasLocalFile = filled($newDigitalFilePath) && Storage::disk('local')->exists($newDigitalFilePath);
+                $digitalLendingAllowed = $isEbook && $hasLocalFile && (bool) $lockedBook->digital_lending_allowed;
+            }
             $this->ensureDigitalFileIsAllowed($digitalLendingAllowed, $newDigitalFilePath);
 
             $publisherId = array_key_exists('publisher_id', $data) ? $data['publisher_id'] : $lockedBook->publisher_id;
@@ -242,12 +238,15 @@ class BookStockService
                 'volume_label' => array_key_exists('volume_label', $data) ? $data['volume_label'] : $lockedBook->volume_label,
                 'volume_number' => array_key_exists('volume_number', $data) ? ($data['volume_number'] !== null && $data['volume_number'] !== '' ? (int) $data['volume_number'] : null) : $lockedBook->volume_number,
                 'edition' => array_key_exists('edition', $data) ? $data['edition'] : $lockedBook->edition,
+                'language' => array_key_exists('language', $data) ? $data['language'] : $lockedBook->language,
+                'physical_description' => array_key_exists('physical_description', $data) ? $data['physical_description'] : $lockedBook->physical_description,
                 'title' => trim((string) $data['title']),
                 'author' => trim((string) $data['author']),
                 'collection_type' => $newCollectionType,
                 'description' => array_key_exists('description', $data) ? $data['description'] : $lockedBook->description,
                 'synopsis' => array_key_exists('synopsis', $data) ? $data['synopsis'] : $lockedBook->synopsis,
                 'isbn' => array_key_exists('isbn', $data) && trim((string) $data['isbn']) !== '' ? trim((string) $data['isbn']) : null,
+                'ddc_number' => array_key_exists('ddc_number', $data) && trim((string) $data['ddc_number']) !== '' ? trim((string) $data['ddc_number']) : $lockedBook->ddc_number,
                 'publisher' => $publisherName,
                 'publication_year' => array_key_exists('publication_year', $data) && $data['publication_year'] !== '' && $data['publication_year'] !== null ? (int) $data['publication_year'] : null,
                 'stock_total' => $newTotal,

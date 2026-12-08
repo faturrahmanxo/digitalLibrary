@@ -30,13 +30,13 @@
             <div class="mb-8">
                 <div class="inline-flex items-center gap-2 mb-2">
                     <span class="w-6 h-0.5 bg-brand-600 dark:bg-brand-400 rounded-full"></span>
-                    <span class="text-xs font-bold uppercase tracking-widest text-brand-600 dark:text-brand-400">PENGUSULAN BUKU</span>
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-600 dark:text-brand-400">PENGUSULAN BUKU FISIK</span>
                 </div>
                 <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-                    Form Pengajuan Buku
+                    Form Pengajuan Pengadaan Buku Fisik
                 </h1>
                 <p class="mt-2 text-sm text-text-muted leading-relaxed">
-                    Sampaikan usulan pengadaan buku baru yang Anda butuhkan, atau ajukan karya tulis naskah Anda sendiri untuk diterbitkan dan dibaca di perpustakaan kami.
+                    Sampaikan usulan pengadaan buku fisik baru yang Anda butuhkan untuk melengkapi koleksi rak di perpustakaan kami.
                 </p>
             </div>
 

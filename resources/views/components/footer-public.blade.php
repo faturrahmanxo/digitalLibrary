@@ -18,11 +18,11 @@
             <a href="{{ route('home') }}" class="rounded-md text-ink transition-colors hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-focus">
                 Beranda
             </a>
-            <a href="{{ route('jelajahi') }}" class="rounded-md text-ink transition-colors hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-focus">
-                Jelajahi
+            <a href="{{ route('catalog.index', ['collection_type' => 'physical']) }}" class="rounded-md text-ink transition-colors hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-focus">
+                Buku Fisik
             </a>
-            <a href="{{ route('info.profil') }}" class="rounded-md text-ink transition-colors hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-focus">
-                Tentang Kami
+            <a href="{{ route('catalog.index', ['collection_type' => 'ebook']) }}" class="rounded-md text-ink transition-colors hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-focus">
+                E-Book
             </a>
         </nav>
 

@@ -52,6 +52,7 @@ class StoreBookRequest extends FormRequest
             'volume_label' => $this->filled('volume_label') ? trim((string) $this->input('volume_label')) : null,
             'volume_number' => $this->filled('volume_number') ? (int) $this->input('volume_number') : null,
             'edition' => $this->filled('edition') ? trim((string) $this->input('edition')) : null,
+            'language' => $this->filled('language') ? strtoupper(trim((string) $this->input('language'))) : null,
             'status' => $this->filled('status') ? trim((string) $this->input('status')) : 'active',
         ];
 
@@ -65,11 +66,29 @@ class StoreBookRequest extends FormRequest
 
         if ($collectionType === 'physical') {
             $merged['stock_total'] = $this->input('stock_total') ?? $this->input('total_copies') ?? 1;
+            $merged['shelf_id'] = $this->filled('shelf_id') ? (int) $this->input('shelf_id') : null;
+            if (! $this->filled('read_url')) {
+                $this->request->remove('read_url');
+            }
+            if (! $this->filled('download_url')) {
+                $this->request->remove('download_url');
+            }
+            if (! $this->hasFile('digital_file')) {
+                $this->request->remove('digital_file');
+            }
         } else {
-            // Ebook: shelf must not be set
+            if (! $this->filled('shelf_id')) {
+                $this->request->remove('shelf_id');
+            }
+            $merged['read_url'] = $this->filled('read_url') ? trim((string) $this->input('read_url')) : null;
+            $merged['download_url'] = $this->filled('download_url') ? trim((string) $this->input('download_url')) : null;
             if (! $this->has('stock_total')) {
                 $merged['stock_total'] = 0;
             }
+        }
+
+        if (! $this->filled('publication_year')) {
+            $merged['publication_year'] = (int) date('Y');
         }
 
         $this->merge($merged);
@@ -86,6 +105,7 @@ class StoreBookRequest extends FormRequest
             'collection_type' => ['required', 'string', 'in:physical,ebook,novel,e-book'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
             'isbn' => ['nullable', 'string', 'max:50', new ValidIsbn],
+            'ddc_number' => ['nullable', 'string', 'max:100'],
             'publisher' => ['nullable', 'string', 'max:255'],
             'publisher_id' => ['nullable', 'integer', Rule::exists('publishers', 'id')],
             'publication_year' => ['required', 'integer', 'min:1000', 'max:2100'],
@@ -94,6 +114,8 @@ class StoreBookRequest extends FormRequest
             'volume_label' => ['nullable', 'string', 'max:100'],
             'volume_number' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'edition' => ['nullable', 'string', 'max:100'],
+            'language' => ['nullable', 'string', 'in:IND,ENG'],
+            'physical_description' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:20000'],
             'synopsis' => ['nullable', 'string', 'max:20000'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],

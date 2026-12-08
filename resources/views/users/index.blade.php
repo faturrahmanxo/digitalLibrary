@@ -14,9 +14,9 @@
         <button
             type="button"
             id="btn-open-create-user-modal"
-            class="min-h-11 inline-flex items-center justify-center gap-2 rounded-control bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer shadow-xs transition-colors"
+            class="min-h-9 inline-flex items-center justify-center gap-1.5 rounded-control bg-transparent border border-line px-3.5 py-2 text-xs font-semibold text-ink hover:border-brand-500 dark:hover:border-brand-400 hover:shadow-[0_0_12px_rgba(80,123,92,0.35)] dark:hover:shadow-[0_0_12px_rgba(168,201,163,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer transition-all duration-200"
         >
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
             <span>Tambah Pengguna</span>
@@ -31,11 +31,18 @@
         </div>
         <div class="sm:w-48">
             <label for="role" class="sr-only">Filter Peran</label>
-            <select id="role" name="role" class="w-full min-h-10 px-3 py-2 rounded-control border border-line text-sm bg-surface text-ink focus:outline-2 focus:outline-focus">
-                <option value="">Semua Peran</option>
-                <option value="admin" @selected($roleFilter === 'admin')>Admin</option>
-                <option value="petugas" @selected($roleFilter === 'petugas')>Petugas</option>
-            </select>
+            <x-custom-select
+                name="role"
+                id="role"
+                size="sm"
+                :selected="$roleFilter"
+                placeholder="Semua Peran"
+                :options="[
+                    ['value' => '', 'label' => 'Semua Peran'],
+                    ['value' => 'admin', 'label' => 'Admin'],
+                    ['value' => 'petugas', 'label' => 'Petugas'],
+                ]"
+            />
         </div>
         <div class="flex items-center gap-2">
             <button type="submit" class="min-h-10 px-4 py-2 rounded-control bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700">
@@ -210,16 +217,19 @@
                     <label for="create_user_role" class="block text-xs font-semibold text-ink mb-1">
                         Peran Akses <span class="text-danger-fg">*</span>
                     </label>
-                    <select
-                        id="create_user_role"
+                    <x-custom-select
                         name="role"
-                        required
-                        class="w-full min-h-10 px-3 py-2 rounded-control border {{ $errors->has('role') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
-                    >
-                        <option value="petugas" @selected(old('role') === 'petugas')>Petugas (Kelola Buku, Anggota, Peminjaman)</option>
-                        <option value="admin" @selected(old('role') === 'admin')>Admin (Akses Penuh Manajemen)</option>
-                        <option value="anggota" @selected(old('role') === 'anggota')>Anggota (Sivitas Mahasiswa / Dosen)</option>
-                    </select>
+                        id="create_user_role"
+                        size="sm"
+                        :selected="old('role', 'petugas')"
+                        placeholder="Pilih Peran Akses"
+                        :required="true"
+                        :options="[
+                            ['value' => 'petugas', 'label' => 'Petugas (Kelola Buku, Anggota, Peminjaman)'],
+                            ['value' => 'admin', 'label' => 'Admin (Akses Penuh Manajemen)'],
+                            ['value' => 'anggota', 'label' => 'Anggota (Sivitas Mahasiswa / Dosen)'],
+                        ]"
+                    />
                     @error('role')
                         <p class="mt-1 text-xs text-danger-fg font-medium">{{ $message }}</p>
                     @enderror
@@ -320,16 +330,19 @@
                     <label for="edit_user_role" class="block text-xs font-semibold text-ink mb-1">
                         Peran Akses <span class="text-danger-fg">*</span>
                     </label>
-                    <select
-                        id="edit_user_role"
+                    <x-custom-select
                         name="role"
-                        required
-                        class="w-full min-h-10 px-3 py-2 rounded-control border border-line bg-surface text-ink text-sm focus:outline-2 focus:outline-focus"
-                    >
-                        <option value="petugas">Petugas (Kelola Buku, Anggota, Peminjaman)</option>
-                        <option value="admin">Admin (Akses Penuh Manajemen)</option>
-                        <option value="anggota">Anggota (Sivitas Mahasiswa / Dosen)</option>
-                    </select>
+                        id="edit_user_role"
+                        size="sm"
+                        selected="petugas"
+                        placeholder="Pilih Peran Akses"
+                        :required="true"
+                        :options="[
+                            ['value' => 'petugas', 'label' => 'Petugas (Kelola Buku, Anggota, Peminjaman)'],
+                            ['value' => 'admin', 'label' => 'Admin (Akses Penuh Manajemen)'],
+                            ['value' => 'anggota', 'label' => 'Anggota (Sivitas Mahasiswa / Dosen)'],
+                        ]"
+                    />
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-line">
@@ -428,7 +441,11 @@
                 if (editForm) editForm.action = actionUrl;
                 if (editName) editName.value = name;
                 if (editEmail) editEmail.value = email;
-                if (editRole) editRole.value = role;
+                if (typeof window.setCustomSelectValue === 'function') {
+                    window.setCustomSelectValue('edit_user_role', role, true);
+                } else if (editRole) {
+                    editRole.value = role;
+                }
                 if (editPassword) editPassword.value = '';
                 if (editPasswordConfirm) editPasswordConfirm.value = '';
 

@@ -86,7 +86,7 @@ class ShelfController extends Controller
         $shelf->update($request->validated());
 
         return redirect()
-            ->route('shelves.index')
+            ->route('shelves.edit', $shelf)
             ->with('success', 'Data rak buku berhasil diperbarui.');
     }
 

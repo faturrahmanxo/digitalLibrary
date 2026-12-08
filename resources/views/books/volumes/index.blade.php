@@ -9,10 +9,6 @@
         <span class="font-medium text-ink">Volume</span>
     </x-slot:breadcrumbs>
 
-    @if (session('success'))
-        <p role="status" class="mb-5 rounded-control border border-line bg-surface p-3 text-sm text-ink">{{ session('success') }}</p>
-    @endif
-
     <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="text-2xl font-bold text-ink">Volume Novel</h1>
