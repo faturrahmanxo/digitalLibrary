@@ -140,7 +140,7 @@
     <x-puslah-preloader />
 
     <!-- Dim Backdrop Overlay for Search Spotlight -->
-    <div id="search-spotlight-backdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs transition-opacity duration-300 hidden opacity-0">
+    <div id="search-spotlight-backdrop" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-300 hidden opacity-0">
         <button type="button" id="close-search-spotlight" class="absolute top-6 right-6 p-2 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs cursor-pointer" aria-label="Tutup pencarian">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -1170,7 +1170,7 @@
                         searchBackdrop.classList.add('opacity-100');
                     });
                 }
-                searchWrapper.classList.add('z-50');
+                searchWrapper.classList.add('z-[60]');
                 if (focusPanel) focusPanel.classList.remove('hidden');
             }
 
@@ -1185,7 +1185,7 @@
                         searchBackdrop.classList.add('hidden');
                     }, 300);
                 }
-                searchWrapper.classList.remove('z-50');
+                searchWrapper.classList.remove('z-[60]');
                 if (focusPanel) focusPanel.classList.add('hidden');
             }
 

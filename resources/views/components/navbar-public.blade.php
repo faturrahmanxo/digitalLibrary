@@ -227,12 +227,12 @@
 </header>
 
     <!-- Mobile Navigation Drawer -->
-    <div id="nav-mobile-drawer" class="hidden fixed inset-0 z-50 w-screen opacity-0 transition-opacity duration-200 ease-out motion-reduce:transition-none md:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi mobile" aria-hidden="true">
+    <div id="nav-mobile-drawer" class="hidden fixed inset-0 z-50 h-dvh w-full opacity-0 transition-opacity duration-200 ease-out motion-reduce:transition-none md:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi mobile" aria-hidden="true">
         <!-- Backdrop -->
-        <div id="nav-mobile-backdrop" class="fixed inset-0 bg-black/60 opacity-0 backdrop-blur-xs transition-opacity duration-200 ease-out motion-reduce:transition-none cursor-pointer"></div>
+        <div id="nav-mobile-backdrop" class="fixed inset-0 h-dvh w-full bg-black/60 opacity-0 backdrop-blur-xs transition-opacity duration-200 ease-out motion-reduce:transition-none cursor-pointer"></div>
 
         <!-- Drawer Content Box -->
-        <div id="nav-mobile-panel" class="fixed inset-0 z-10 flex min-h-dvh w-screen max-w-none -translate-y-full flex-col justify-between overflow-y-auto bg-surface p-5 opacity-0 shadow-2xl transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none dark:bg-surface">
+        <div id="nav-mobile-panel" class="fixed inset-0 z-10 flex h-dvh w-full max-w-none -translate-y-full flex-col justify-between overflow-y-auto overscroll-contain bg-surface p-5 pb-8 opacity-0 shadow-2xl transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none dark:bg-surface">
             <div class="space-y-5">
                 <!-- Drawer Header -->
                 <div class="flex items-center justify-between pb-4 border-b border-line">
@@ -482,6 +482,7 @@
             mobileDrawer.classList.add('opacity-0');
             mobileDrawer.setAttribute('aria-hidden', 'false');
             mobileDrawer.removeAttribute('inert');
+            document.documentElement.classList.add('overflow-hidden');
             document.body.classList.add('overflow-hidden');
             if (mobileToggleBtn) {
                 mobileToggleBtn.setAttribute('aria-expanded', 'true');
@@ -526,6 +527,7 @@
             mobileDrawer.setAttribute('inert', '');
             mobileDrawer.classList.remove('opacity-100');
             mobileDrawer.classList.add('opacity-0');
+            document.documentElement.classList.remove('overflow-hidden');
             document.body.classList.remove('overflow-hidden');
             if (mobileToggleBtn) {
                 mobileToggleBtn.setAttribute('aria-expanded', 'false');

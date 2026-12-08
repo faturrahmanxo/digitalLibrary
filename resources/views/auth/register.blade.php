@@ -2,8 +2,8 @@
     <!-- SCR-001: Register Page with Exact Matching Layout & Organic Split as Login -->
     <div class="relative w-full min-h-screen flex flex-col md:flex-row overflow-hidden bg-canvas dark:bg-surface transition-colors duration-300">
         
-        <!-- Background Layer: Full Screen Library Bookshelf Image -->
-        <div class="absolute inset-0 w-full h-full bg-cover bg-center transition-all duration-700" style="background-image: url('{{ asset('images/library-bookshelf.jpg') }}');">
+        <!-- Background Layer: Full Screen Library Bookshelf Image (Desktop >= 768px only) -->
+        <div class="hidden md:block absolute inset-0 w-full h-full bg-cover bg-center transition-all duration-700" style="background-image: url('{{ asset('images/library-bookshelf.jpg') }}');">
             <!-- Atmospheric Scrim for Light & Dark Mode -->
             <div class="absolute inset-0 bg-[#1C2D23]/30 dark:bg-[#101A15]/80 backdrop-blur-[0.5px] transition-colors duration-300"></div>
         </div>
@@ -15,23 +15,8 @@
             </svg>
         </div>
 
-        <!-- Mobile Header Banner (< 768px) -->
-        <div class="block md:hidden relative h-36 sm:h-44 w-full shrink-0 overflow-hidden">
-            <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('{{ asset('images/library-bookshelf.jpg') }}');">
-                <div class="absolute inset-0 bg-[#1C2D23]/35 dark:bg-[#101A15]/75"></div>
-            </div>
-            <div class="absolute bottom-0 inset-x-0 h-10 text-canvas dark:text-surface">
-                <svg class="w-full h-full" viewBox="0 0 500 50" preserveAspectRatio="none">
-                    <path d="M 0 50 L 500 50 L 500 20 C 350 45, 180 0, 0 30 Z" fill="currentColor" />
-                </svg>
-            </div>
-            <div class="absolute top-4 left-4 inline-flex items-center rounded-full bg-canvas/90 px-3 py-1.5 shadow-sm backdrop-blur-md dark:bg-surface/90">
-                <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-5 w-auto object-contain dark:brightness-0 dark:invert">
-            </div>
-        </div>
-
-        <!-- Matching Form Canvas (Identical to Login) -->
-        <div class="relative z-20 w-full md:w-[50%] lg:w-[45%] xl:w-[40%] min-h-screen flex flex-col justify-between p-6 sm:p-10 md:p-12 lg:p-14 overflow-y-auto auth-box font-sans">
+        <!-- Matching Form Canvas (Full Clean Canvas on Mobile < 768px) -->
+        <div class="relative z-20 w-full md:w-[50%] lg:w-[45%] xl:w-[40%] min-h-screen flex flex-col justify-between bg-canvas dark:bg-surface md:bg-transparent md:dark:bg-transparent p-6 sm:p-10 md:p-12 lg:p-14 overflow-y-auto auth-box font-sans">
             <div class="my-auto py-4 w-full max-w-sm mx-auto md:mx-0">
                 
                 <!-- Clean Puslah Branding Lockup -->
@@ -123,8 +108,24 @@
                                 required
                                 autocomplete="new-password"
                                 placeholder="Masukkan kata sandi"
-                                class="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-xs"
+                                class="w-full min-h-11 pl-10 pr-12 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-danger-fg ring-1 ring-danger-fg' : 'border-line' }} bg-surface text-ink text-sm placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-xs"
                             >
+                            <button
+                                type="button"
+                                id="toggle-password-btn"
+                                aria-label="Tampilkan kata sandi"
+                                class="absolute inset-y-0 right-0 px-3.5 flex items-center justify-center text-text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus rounded-r-xl cursor-pointer transition-colors"
+                            >
+                                <!-- Eye Open Icon -->
+                                <svg id="eye-open-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <!-- Eye Slash Icon -->
+                                <svg id="eye-slash-icon" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                                </svg>
+                            </button>
                         </div>
                         <!-- Requirement text shown only when user types password -->
                         <p id="password-requirement-hint" class="mt-1.5 text-[11px] text-text-muted hidden transition-all duration-200">
@@ -176,6 +177,21 @@
 
             const pwInput = document.getElementById('password');
             const pwHint = document.getElementById('password-requirement-hint');
+            const toggleBtn = document.getElementById('toggle-password-btn');
+            const eyeOpen = document.getElementById('eye-open-icon');
+            const eyeSlash = document.getElementById('eye-slash-icon');
+
+            if (toggleBtn && pwInput) {
+                toggleBtn.addEventListener('click', function () {
+                    const isHidden = pwInput.getAttribute('type') === 'password';
+                    pwInput.setAttribute('type', isHidden ? 'text' : 'password');
+                    if (eyeOpen && eyeSlash) {
+                        eyeOpen.classList.toggle('hidden', isHidden);
+                        eyeSlash.classList.toggle('hidden', !isHidden);
+                    }
+                    toggleBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                });
+            }
 
             if (pwInput && pwHint) {
                 const toggleHint = () => {

@@ -2,8 +2,8 @@
     <!-- SCR-001: Simplified Modern Full-Screen Login with Litera Branding -->
     <div class="relative w-full min-h-screen flex flex-col md:flex-row overflow-hidden bg-canvas dark:bg-surface transition-colors duration-300">
         
-        <!-- Background Layer: Full Screen Library Bookshelf Image (1.jpg) -->
-        <div class="absolute inset-0 w-full h-full bg-cover bg-center transition-all duration-700" style="background-image: url('{{ asset('images/library-bookshelf.jpg') }}');">
+        <!-- Background Layer: Full Screen Library Bookshelf Image (Desktop >= 768px only) -->
+        <div class="hidden md:block absolute inset-0 w-full h-full bg-cover bg-center transition-all duration-700" style="background-image: url('{{ asset('images/library-bookshelf.jpg') }}');">
             <!-- Atmospheric Scrim for Light & Dark Mode -->
             <div class="absolute inset-0 bg-[#1C2D23]/30 dark:bg-[#101A15]/80 backdrop-blur-[0.5px] transition-colors duration-300"></div>
         </div>
@@ -15,23 +15,8 @@
             </svg>
         </div>
 
-        <!-- Mobile Header Banner (< 768px) -->
-        <div class="block md:hidden relative h-40 sm:h-48 w-full shrink-0 overflow-hidden">
-            <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('{{ asset('images/library-bookshelf.jpg') }}');">
-                <div class="absolute inset-0 bg-[#1C2D23]/35 dark:bg-[#101A15]/75"></div>
-            </div>
-            <div class="absolute bottom-0 inset-x-0 h-10 text-canvas dark:text-surface">
-                <svg class="w-full h-full" viewBox="0 0 500 50" preserveAspectRatio="none">
-                    <path d="M 0 50 L 500 50 L 500 20 C 350 45, 180 0, 0 30 Z" fill="currentColor" />
-                </svg>
-            </div>
-            <div class="absolute top-4 left-4 inline-flex items-center rounded-full bg-canvas/90 px-3 py-1.5 shadow-sm backdrop-blur-md dark:bg-surface/90">
-                <img src="{{ asset('images/logo-Litera.png') }}" alt="Puslah" width="892" height="453" class="h-5 w-auto object-contain dark:brightness-0 dark:invert">
-            </div>
-        </div>
-
-        <!-- Simplified Form Canvas (Left Side on Desktop, Bottom on Mobile) -->
-        <div class="relative z-20 w-full md:w-[50%] lg:w-[45%] xl:w-[40%] min-h-screen flex flex-col justify-between p-6 sm:p-10 md:p-12 lg:p-16 auth-box font-sans">
+        <!-- Simplified Form Canvas (Left Side on Desktop, Full Clean Canvas on Mobile < 768px) -->
+        <div class="relative z-20 w-full md:w-[50%] lg:w-[45%] xl:w-[40%] min-h-screen flex flex-col justify-between bg-canvas dark:bg-surface md:bg-transparent md:dark:bg-transparent p-6 sm:p-10 md:p-12 lg:p-16 auth-box font-sans">
             <div class="my-auto py-4 w-full max-w-sm mx-auto md:mx-0">
                 <!-- Clean Puslah Branding Lockup -->
                 <div class="mb-6">
